@@ -1,17 +1,6 @@
-export interface Role {
-  id: string;
-}
+import { RoleSchema, UserSchema, EntitlementSchema } from "../schemas/user.schema";
+import { z } from "zod";
 
-export interface User {
-  id: string;
-  username: string;
-  roles: Role[];
-}
-
-export interface Entitlement {
-  id: string;
-  userId: string;
-  filmId: string;
-  createdAt: Date;
-  expiresAt: Date;
-}
+export interface Role extends z.infer<typeof RoleSchema> {}
+export interface User extends z.infer<typeof UserSchema> {}
+export interface Entitlement extends z.infer<typeof EntitlementSchema> {}

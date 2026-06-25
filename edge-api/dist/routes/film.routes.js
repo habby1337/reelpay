@@ -1,0 +1,11 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const film_controller_1 = require("../controllers/film.controller");
+const film_schema_1 = require("../schemas/film.schema");
+const validate_1 = require("../middleware/validate");
+const router = (0, express_1.Router)();
+router.get('/', (0, validate_1.validateParams)(film_schema_1.FilmIdParamsSchema), film_controller_1.getFilms);
+router.get('/:id', (0, validate_1.validateParams)(film_schema_1.FilmIdParamsSchema), film_controller_1.getFilmById);
+router.post('/:id/play', (0, validate_1.validateParams)(film_schema_1.FilmIdParamsSchema), film_controller_1.playFilm);
+exports.default = router;

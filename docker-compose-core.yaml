@@ -33,7 +33,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 20M
+          memory: 70M
 
   # s3:
   #   image: minio/minio:RELEASE.2026-06-21T22-11-09Z

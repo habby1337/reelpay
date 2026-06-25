@@ -1,6 +1,4 @@
-export interface Film {
-  id: string;
-  title: string;
-  description: string;
-  hlsUrl: string;
-}
+import { FilmSchema } from "../schemas/film.schema";
+import { z } from "zod";
+
+export interface Film extends z.infer<typeof FilmSchema> {}
