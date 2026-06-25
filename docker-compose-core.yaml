@@ -1,24 +1,18 @@
 services:
-  admin:
-      build:
-        context: ./admin
-      ports:
-        - "3000:3000"
-      environment:
-        - NODE_ENV=development
-        - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
-        - OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://otel-collector:4318/v1/metrics
-        - OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://otel-collector:4318/v1/traces
-        - OTEL_SERVICE_NAME=admin
-      depends_on:
-        - otel-collector
-      deploy:
-        resources:
-          limits:
-            memory: 70M
-  # hlsConverter:
-  #   build:
-  #     context: ./hlsConverter
-  # videoplayer:
-  #   build:
-  #     context: ./videoplayer
+  admin-portal:
+    build:
+      context: ./admin-portal
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+      - OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://otel-collector:4318/v1/metrics
+      - OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://otel-collector:4318/v1/traces
+      - OTEL_SERVICE_NAME=admin-portal
+    depends_on:
+      - otel-collector
+    deploy:
+      resources:
+        limits:
+          memory: 70M

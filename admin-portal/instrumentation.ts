@@ -5,7 +5,7 @@ import { MeterProvider, PeriodicExportingMetricReader } from '@opentelemetry/sdk
 import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http'
 
 // 1. Configura Vercel OTel per tracing auto-instrumentation
-registerOTel({ serviceName: process.env.OTEL_SERVICE_NAME || 'nextjs-app' })
+registerOTel({ serviceName: process.env.OTEL_SERVICE_NAME || 'admin-portal' })
 
 // 2. Configura MeterProvider custom per metriche -> OTLP -> Collector
 const meterProvider = new MeterProvider({

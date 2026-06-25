@@ -20,6 +20,6 @@ scrape_configs:
       - targets: ['localhost:9090']
 
   # Next.js app direct (se espone metriche, opzionale)
-  - job_name: 'admin-app'
+  - job_name: 'admin-portal'
     static_configs:
-      - targets: ['admin:3000']
+      - targets: ['admin-portal:3000']
