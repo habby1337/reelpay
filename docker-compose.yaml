@@ -1,0 +1,27 @@
+
+services:
+  admin:
+    build:
+      context: ./admin
+    ports:
+      - "3000:3000"
+    deploy:
+      resources:
+        limits:
+          memory: 70M
+  hlsConverter:
+    build:
+      context: ./hlsConverter
+  videoplayer:
+    build:
+      context: ./videoplayer
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+ 
