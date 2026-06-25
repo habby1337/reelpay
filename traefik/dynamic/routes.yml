@@ -1,0 +1,62 @@
+http:
+  routers:
+    frontend:
+      rule: Host(`localhost`)
+      service: frontend
+      entryPoints: [web]
+
+    backoffice:
+      rule: Host(`admin.localhost`)
+      service: backoffice
+      entryPoints: [web]
+
+    api:
+      rule: Host(`api.localhost`)
+      service: edge-api
+      entryPoints: [web]
+
+    grafana:
+      rule: Host(`grafana.localhost`)
+      service: grafana
+      entryPoints: [web]
+
+    jaeger:
+      rule: Host(`jaeger.localhost`)
+      service: jaeger
+      entryPoints: [web]
+
+    prometheus:
+      rule: Host(`prometheus.localhost`)
+      service: prometheus
+      entryPoints: [web]
+
+  services:
+    frontend:
+      loadBalancer:
+        servers:
+          - url: http://web-frontend:3000
+
+    backoffice:
+      loadBalancer:
+        servers:
+          - url: http://admin-portal:3000
+
+    edge-api:
+      loadBalancer:
+        servers:
+          - url: http://edge-api:3000
+
+    grafana:
+      loadBalancer:
+        servers:
+          - url: http://grafana:3000
+
+    jaeger:
+      loadBalancer:
+        servers:
+          - url: http://jaeger:16686
+
+    prometheus:
+      loadBalancer:
+        servers:
+          - url: http://prometheus:9090

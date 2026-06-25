@@ -1,5 +1,4 @@
 services:
-  # OpenTelemetry Collector (riceve OTLP, esporta Prometheus)
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.119.0
     container_name: otel-collector
@@ -16,7 +15,6 @@ services:
       - prometheus
       - jaeger
 
-  # Prometheus (scrape dal collector)
   prometheus:
     image: prom/prometheus:v2.54.1
     container_name: prometheus
@@ -30,7 +28,6 @@ services:
     ports:
       - "9090:9090"
 
-  # Jaeger (per tracing - opzionale)
   jaeger:
     image: jaegertracing/all-in-one:1.57
     container_name: jaeger
@@ -39,7 +36,6 @@ services:
     ports:
       - "16686:16686" # UI
 
-  # Grafana (per dashboard - opzionale)
   grafana:
     image: grafana/grafana:11.1.0
     container_name: grafana

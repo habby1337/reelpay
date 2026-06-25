@@ -1,0 +1,13 @@
+api:
+  insecure: true   # dashboard su :8080 — solo dev
+
+entryPoints:
+  web:
+    address: ":80"
+
+providers:
+  file:
+    directory: /etc/traefik/dynamic
+    watch: true        # ricarica automatica se modifichi routes.yml
+  docker:
+    exposedByDefault: false   # opzionale: disabiliti label sparse

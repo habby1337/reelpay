@@ -2,8 +2,6 @@ services:
   admin-portal:
     build:
       context: ./admin-portal
-    ports:
-      - "3000:3000"
     environment:
       - NODE_ENV=development
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
@@ -20,8 +18,6 @@ services:
   edge-api:
     build:
       context: ./edge-api
-    ports:
-      - "8080:3000"
     environment:
       - NODE_ENV=development
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
@@ -38,8 +34,6 @@ services:
   web-frontend:
     build:
       context: ./web-frontend
-    ports:
-      - "80:3000"
     environment:
       - VITE_API_URL=http://edge-api:3000
 
