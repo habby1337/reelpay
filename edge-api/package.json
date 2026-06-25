@@ -1,0 +1,32 @@
+{
+	"name": "edge-api",
+	"version": "1.0.0",
+	"description": "",
+	"license": "ISC",
+	"author": "",
+	"type": "commonjs",
+	"main": "dist/index.js",
+	"scripts": {
+		"test": "echo \"Error: no test specified\" && exit 1",
+		"build": "tsc",
+		"start": "node dist/index.js",
+		"dev": "tsx watch src/index.ts"
+	},
+	"dependencies": {
+		"@asteasolutions/zod-to-openapi": "^8.5.0",
+		"@opentelemetry/api": "^1.9.1",
+		"@opentelemetry/auto-instrumentations-node": "^0.77.0",
+		"@opentelemetry/exporter-metrics-otlp-http": "^0.219.0",
+		"@opentelemetry/exporter-trace-otlp-http": "^0.219.0",
+		"@opentelemetry/sdk-node": "^0.219.0",
+		"@scalar/express-api-reference": "^0.10.5",
+		"express": "^5.2.1",
+		"zod": "^4.4.3"
+	},
+	"devDependencies": {
+		"@types/express": "^5",
+		"@types/node": "^20",
+		"tsx": "^4.22.0",
+		"typescript": "^5"
+	}
+}
