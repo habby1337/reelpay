@@ -7,7 +7,7 @@ function validateParams(schema) {
         if (!result.success) {
             return res.status(400).json({
                 error: 'Validation failed',
-                details: result.error.cause,
+                details: result.error.message
             });
         }
         req.params = result.data;

@@ -36,11 +36,9 @@ services:
   web-frontend:
     build:
       context: ./web-frontend
+      args:
+        VITE_EDGE_API_URL: http://api.localhost
     container_name: web-frontend
-    environment:
-      - VITE_API_URL=http://api.localhost
-      - VITE_OTEL_TRACES_ENDPOINT=http://otel.localhost/v1/traces
-      - VITE_OTEL_SERVICE_NAME=web-frontend
 
   # s3:
   #   image: minio/minio:RELEASE.2026-06-21T22-11-09Z

@@ -5,7 +5,7 @@ import { validateParams } from '../middleware/validate';
 
 const router = Router();
 
-router.get('/', validateParams(FilmIdParamsSchema), getFilms);
+router.get('/', getFilms);
 
 router.get('/:id', validateParams(FilmIdParamsSchema), getFilmById);
 

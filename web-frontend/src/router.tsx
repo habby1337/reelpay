@@ -1,31 +1,55 @@
-import { createRouter as createTanStackRouter } from '@tanstack/react-router'
-import { routeTree } from './routeTree.gen'
+import {
+  createRootRoute,
+  createRoute,
+  createRouter,
+  redirect,
+  Outlet,
+} from '@tanstack/react-router'
+import { Layout } from '@/features/layout/Layout'
+import { FilmsListPage } from '@/features/films/FilmsListPage'
+import { FilmDetailPage } from '@/features/films/FilmDetailPage'
 
-import type { ReactNode } from 'react'
-import { QueryClient } from '@tanstack/react-query'
-import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
-import TanstackQueryProvider, {
-  getContext,
-} from './integrations/tanstack-query/root-provider'
+const rootRoute = createRootRoute({
+  component: () => (
+    <Layout>
+      <Outlet />
+    </Layout>
+  ),
+})
 
-export function getRouter() {
-  const context = getContext()
+// Send "/" straight to the catalog.
+const indexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/',
+  beforeLoad: () => {
+    throw redirect({ to: '/films' })
+  },
+})
 
-  const router = createTanStackRouter({
-    routeTree,
-    context,
-    scrollRestoration: true,
-    defaultPreload: 'intent',
-    defaultPreloadStaleTime: 0,
-  })
+const filmsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/films',
+  component: FilmsListPage,
+})
 
-  setupRouterSsrQueryIntegration({ router, queryClient: context.queryClient })
+const filmDetailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/films/$id',
+  component: function FilmDetailRouteComponent() {
+    const { id } = filmDetailRoute.useParams()
+    return <FilmDetailPage id={id} />
+  },
+})
 
-  return router
-}
+const routeTree = rootRoute.addChildren([indexRoute, filmsRoute, filmDetailRoute])
+
+export const router = createRouter({
+  routeTree,
+  defaultPreload: 'intent',
+})
 
 declare module '@tanstack/react-router' {
   interface Register {
-    router: ReturnType<typeof getRouter>
+    router: typeof router
   }
 }
