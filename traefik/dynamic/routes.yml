@@ -29,6 +29,11 @@ http:
       rule: Host(`prometheus.localhost`)
       service: prometheus
       entryPoints: [web]
+    
+    otel:
+      rule: Host('otel.localhost')
+      service: otel-collector
+      entryPoints: [web]
 
   services:
     frontend:
@@ -60,3 +65,8 @@ http:
       loadBalancer:
         servers:
           - url: http://prometheus:9090
+
+    otel-collector:
+      loadBalancer:
+        servers:
+          - url: http://otel-collector:4318
