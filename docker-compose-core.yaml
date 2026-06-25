@@ -16,3 +16,30 @@ services:
       resources:
         limits:
           memory: 70M
+
+  edge-api:
+    build:
+      context: ./edge-api
+    ports:
+      - "3001:3000"
+    environment:
+      - NODE_ENV=development
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+      - OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://otel-collector:4318/v1/metrics
+      - OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://otel-collector:4318/v1/traces
+      - OTEL_SERVICE_NAME=edge-api
+
+  s3:
+    image: minio/minio:RELEASE.2026-06-21T22-11-09Z
+    container_name: s3
+    ports:
+      - "9000:9000"
+    environment:
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin
+    volumes:
+      - s3-data:/data
+    deploy:
+      resources:
+        limits:
+          memory: 100M
