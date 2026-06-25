@@ -35,6 +35,14 @@ services:
         limits:
           memory: 70M
 
+  web-frontend:
+    build:
+      context: ./web-frontend
+    ports:
+      - "80:3000"
+    environment:
+      - VITE_API_URL=http://edge-api:3000
+
   # s3:
   #   image: minio/minio:RELEASE.2026-06-21T22-11-09Z
   #   container_name: s3
