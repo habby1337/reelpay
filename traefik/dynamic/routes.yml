@@ -35,6 +35,26 @@ http:
       service: otel-collector
       entryPoints: [web]
 
+    s3_client_console:
+      rule: Host(`s3web.localhost`)
+      service: s3_client_console
+      entryPoints: [web]
+
+    s3_admin:
+      rule: Host(`s3admin.localhost`)
+      service: s3_admin
+      entryPoints: [web]
+      
+    s3_api:
+      rule: Host(`s3.localhost`)
+      service: s3_api
+      entryPoints: [web]
+    
+    db:
+      rule: Host(`db.localhost`)
+      service: db
+      entryPoints: [web]
+
   services:
     frontend:
       loadBalancer:
@@ -70,3 +90,23 @@ http:
       loadBalancer:
         servers:
           - url: http://otel-collector:4318
+    
+    s3_client_console:
+      loadBalancer:
+        servers:
+          - url: http://s3:9001
+
+    s3_admin:
+      loadBalancer:
+        servers:
+          - url: http://s3:9002
+    
+    s3_api:
+      loadBalancer:
+        servers:
+          - url: http://s3:9000
+    
+    db:
+      loadBalancer:
+        servers:
+          - url: http://db:3306

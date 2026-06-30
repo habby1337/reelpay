@@ -40,17 +40,49 @@ services:
         VITE_EDGE_API_URL: http://api.localhost
     container_name: web-frontend
 
-  # s3:
-  #   image: minio/minio:RELEASE.2026-06-21T22-11-09Z
-  #   container_name: s3
-  #   ports:
-  #     - "9000:9000"
-  #   environment:
-  #     - MINIO_ACCESS_KEY=minioadmin
-  #     - MINIO_SECRET_KEY=minioadmin
-  #   volumes:
-  #     - s3-data:/data
-  #   deploy:
-  #     resources:
-  #       limits:
-  #         memory: 100M
+  db:
+    image: mariadb:latest
+    container_name: db
+    environment:
+      - MARIADB_ROOT_PASSWORD=${DB_ROOT_PASSWORD}
+    restart: always
+    depends_on:
+      - admin-portal
+    ports:
+      - "3306:3306"
+
+  s3:
+    image: versity/versitygw:latest
+    container_name: s3
+    ports:
+      - "${S3_PORT}:9000" # API S3
+      - "${S3_CONSOLE_PORT}:9001" # Console S3
+      - "${S3_ADMIN_PORT}:9002" # API admin S3
+    environment:
+      - ROOT_ACCESS_KEY=${S3_ROOT_USER}
+      - ROOT_SECRET_KEY=${S3_ROOT_PASSWORD}
+
+      - VGW_PORT=:9000
+      - VGW_WEBUI_PORT=:9001 # <--- Console
+      - VGW_ADMIN_PORT=:9002 # <--- API admin
+
+      # Identity and Access Management (IAM)
+      # The gateway can support multi-tenant mode using an IAM service. The default is to operate in single tenant mode (root account only).
+      - VGW_IAM_DIR=/var/lib/versitygw
+
+      # To activate GUI console with admin menus (admin menus will only appear if a IAM is set)
+      - VGW_WEBUI_GATEWAYS=http://localhost:${S3_PORT}
+      - VGW_WEBUI_ADMIN_GATEWAYS=http://localhost:${S3_ADMIN_PORT}
+
+      # To authorize API calls from console
+      - VGW_CORS_ALLOW_ORIGIN=http://s3web.localhost
+      - VGW_CORS_ALLOW_HEADER=Authorization,X-Amz-Date,X-Amz-Content-Sha256,Content-Type,X-Amz-User-Agent,X-Amz-Algorithm,X-Amz-Credential,X-Amz-SignedHeaders,X-Amz-Signature
+
+      - VGW_DEBUG=true
+    volumes:
+      - ${STORAGE_PATH}:/data
+      - ./versity_data:/var/lib/versitygw # For IAM
+    #command: ["posix", "/data"]
+    # --nometa to avoid `xattr check failed: xattrs are not supported on this filesystem`
+    command: ["posix", "--nometa", "/data"]
+    restart: unless-stopped
