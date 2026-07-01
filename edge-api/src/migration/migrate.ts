@@ -66,6 +66,6 @@ export const onSchemaUpgrade = async function onSchemaUpgrade(dbClient: DbClient
   getLogger().info(`updating db schema version`)
 
   if (fromVersion < 2) {
-    await dbClient.run(`INSERT INTO `)
+    console.log('imma do something one day, for now im just a placeholder ')
   }
 }
