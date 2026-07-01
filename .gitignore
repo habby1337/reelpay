@@ -1,6 +1,46 @@
-testApp
-video
-node_modules
-.next
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+out/
+.next/
+*.tsbuildinfo
+
+# Test / coverage
+coverage/
+.nyc_output/
+
+# Environment & secrets
 .env
-versity_data
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors / IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local packages (npm pack / vendor)
+*.tgz
+vendor/
+
+# Project-specific local data
+testApp/
+video/
+versity_data/
