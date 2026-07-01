@@ -1,6 +1,6 @@
 // src/openapi.ts
 import { OpenAPIRegistry, OpenApiGeneratorV3 } from '@asteasolutions/zod-to-openapi';
-import { FilmSchema, FilmIdParamsSchema, PlayFilmResponseSchema } from './schemas/film.schema';
+import { FilmSchema, FilmIdParamsSchema } from './schemas/film.schema';
 import z from 'zod';
 
 const registry = new OpenAPIRegistry();

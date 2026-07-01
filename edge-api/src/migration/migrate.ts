@@ -1,4 +1,4 @@
-import { DbClient, getLogger, ensureError } from "@habby1337/common";
+import { DbClient, getLogger } from "@habby1337/common";
 
 export const CURRENT_SCHEMA_VERSION = 1;
 
@@ -18,7 +18,7 @@ const CREATE_TABLE_FILMS = `
 const CREATE_TABLE_USERS = `
   CREATE TABLE IF NOT EXISTS users (
   id VARCHAR(36) PRIMARY KEY,
-  username VARCHAR(255) NOT NULL,
+  username VARCHAR(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
 
 const CREATE_TABLE_ENTITLEMENTS = `
@@ -34,7 +34,7 @@ const CREATE_TABLE_ROLES = `
   CREATE TABLE IF NOT EXISTS roles (
   id VARCHAR(36) PRIMARY KEY,
   name VARCHAR(255) NOT NULL,
-  role ENUM('user', 'admin') NOT NULL DEFAULT 'user',
+  role ENUM('user', 'admin') NOT NULL DEFAULT 'user'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
 
 const CREATE_TABLE_USER_ROLES = `

@@ -1,10 +1,10 @@
-const ensureError = (err: any): Error => {
+export const ensureError = (err: unknown): Error => {
   if (err instanceof Error) return err;
   return new Error(String(err));
-}
+};
 
-class DBError extends Error {
-  constructor(err: any) {
+export class DBError extends Error {
+  constructor(err: unknown) {
     super(ensureError(err).message);
     this.name = 'DBError';
   }
