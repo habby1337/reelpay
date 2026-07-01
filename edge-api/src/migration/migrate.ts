@@ -1,6 +1,7 @@
 import { DbClient, getLogger } from "@habby1337/common";
+import { v7 as uuidv7 } from 'uuid';
 
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 
 const CREATE_TABLE_FILMS = `
   CREATE TABLE IF NOT EXISTS films (
@@ -66,6 +67,21 @@ export const onSchemaUpgrade = async function onSchemaUpgrade(dbClient: DbClient
   getLogger().info(`updating db schema version`)
 
   if (fromVersion < 2) {
-    console.log('imma do something one day, for now im just a placeholder ')
+    await dbClient.run('INSERT INTO roles (id, name, role) VALUES (?, ?, ?)', [uuidv7(), 'admin', 'admin']);
+    await dbClient.run('INSERT INTO roles (id, name, role) VALUES (?, ?, ?)', [uuidv7(), 'user', 'user']);
+    await dbClient.run('INSERT INTO users (id, username) VALUES (?, ?)', [uuidv7(), 'admin']);
+    await dbClient.run('INSERT INTO users (id, username) VALUES (?, ?)', [uuidv7(), 'user']);
+
+    let result = await dbClient.get('SELECT id FROM roles WHERE name = ?', ['admin']);
+    const adminRoleId = result.id;
+    result =await dbClient.get('SELECT id FROM users WHERE username = ?', ['admin']);
+    const adminUserId = result.id;
+    await dbClient.run('INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)', [adminUserId, adminRoleId]);
+
+    result = await dbClient.get('SELECT id FROM roles WHERE name = ?', ['user']);
+    const userRoleId = result.id;
+    result = await dbClient.get('SELECT id FROM users WHERE username = ?', ['user']);
+    const userUserId = result.id;
+    await dbClient.run('INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)', [userUserId, userRoleId]);
   }
 }

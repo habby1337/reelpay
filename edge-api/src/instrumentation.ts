@@ -25,6 +25,7 @@ const sdk = new NodeSDK({
 			'@opentelemetry/instrumentation-fs': { enabled: false },
 			'@opentelemetry/instrumentation-express': { enabled: true },
 			'@opentelemetry/instrumentation-mysql2': { enabled: true },
+			'@opentelemetry/instrumentation-aws-sdk': { enabled: true },
 		}),
 	],
 });
