@@ -1,0 +1,11 @@
+import { QueryError } from 'mysql2';
+
+// Node.js-specific error utilities
+export const isQueryError = (e: unknown): e is QueryError => {
+  return !!(e as QueryError).code && typeof (e as QueryError).code === 'string';
+};
+
+export const ensureError = (err: unknown): Error => {
+  if (err instanceof Error) return err;
+  return new Error(String(err));
+};
