@@ -29,6 +29,8 @@ services:
       - OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://otel-collector:4318/v1/traces
       - OTEL_SERVICE_NAME=edge-api
       - OTEL_BSP_SCHEDULE_DELAY=500
+      - LOGGER_LEVEL=info
+      - CORS_ORIGINS=http://admin.localhost,http://localhost,http://web.localhost
       - DB_HOST=db
       - DB_PORT=3306
       - DB_USER=${DB_USER}
