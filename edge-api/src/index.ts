@@ -1,7 +1,7 @@
 import sdk from './instrumentation';
 import { app } from './app';
 import { migrate } from './migration/runMigration';
-import { ensureError, getLogger } from '@habby1337/common';
+import { ensureError, getLogger, seedS3FromYaml } from '@habby1337/common';
 import { Span, trace } from '@opentelemetry/api';
 
 const logger = getLogger().child({ module: 'edge-api' });
@@ -11,12 +11,16 @@ async function startServer() {
 	await tracer.startActiveSpan('startServer', async (span: Span) => {
 		try {
 			await migrate(logger);
+      
+      if (process.env.SEED_S3_PATH) await seedS3FromYaml(process.env.SEED_S3_PATH)  
+
 			app.listen(3000, () => {
 				logger.info('Api server has started');
 			});
+      
 		} catch (err) {
 			const e = ensureError(err);
-			logger.error('Failed to migrate db, shutting down');
+			logger.error(e.message);
 			logger.error(e.stack);
 			span.recordException(e);
 			span.end();

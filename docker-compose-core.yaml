@@ -2,6 +2,8 @@ services:
   admin-portal:
     build:
       context: ./admin-portal
+      args:
+        NEXT_PUBLIC_API_URL: http://api.localhost
     container_name: admin-portal
     environment:
       - NODE_ENV=development
@@ -33,6 +35,13 @@ services:
       - DB_PASSWORD=${DB_PASSWORD}
       - DB_NAME=${DB_NAME}
       - 'DB_CONN_OPTIONS={"timezone": "Z"}'
+      - SEED_S3_PATH=./seeds/s3.yaml
+      - S3_RAW_ITEMS_BUCKET_NAME=${S3_RAW_ITEMS_BUCKET_NAME}
+      - S3_HLS_ITEMS_BUCKET_NAME=${S3_HLS_ITEMS_BUCKET_NAME}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION}
+      - S3_ENDPOINT=${S3_ENDPOINT}
     depends_on:
       - otel-collector
       - db

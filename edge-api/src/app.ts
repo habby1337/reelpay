@@ -3,22 +3,29 @@ import { routes } from './routes'
 import { openApiDocument } from './openapi';
 import { apiReference } from '@scalar/express-api-reference';
 import cors from 'cors';
+import { getLogger } from '@habby1337/common';
 
 export const app = express();
 
-app.use(cors({ origin: 'http://localhost'}))
+try {
 
-app.get('/api/openapi.json', (_req, res) => {
-  res.json(openApiDocument);
-});
+  app.use(cors({ origin: 'http://localhost'}))
 
-app.use(
-  '/api/docs',
-  apiReference({
-    url: '/api/openapi.json', 
-  }),
-);
+  app.get('/api/openapi.json', (_req, res) => {
+    res.json(openApiDocument);
+  });
 
-app.use(express.json());
+  app.use(
+    '/api/docs',
+    apiReference({
+      url: '/api/openapi.json', 
+    }),
+  );
 
-app.use('/api', routes);
+  app.use(express.json());
+
+  app.use('/api', routes);
+} catch(e) {
+  getLogger().error(e);
+  throw e;
+}

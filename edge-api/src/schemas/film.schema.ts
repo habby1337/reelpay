@@ -24,3 +24,8 @@ export const PlayFilmResponseSchema = z.object({
   hlsUrl: z.string().url().openapi({ example: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' }),
   expiresAt: z.string().datetime(),
 }).openapi('PlayFilmResponse');
+
+export const UploadUrlQuerySchema = z.object({
+  key: z.string().openapi({ example: 'video.mp4' }),
+  fileType: z.string().openapi({ example: 'video/mp4' }),
+}).openapi('UploadUrlQuery');

@@ -1,5 +1,10 @@
 http:
   routers:
+    traefik:
+      rule: Host(`traefik.localhost`)
+      service: traefik
+      entryPoints: [web]
+
     frontend:
       rule: Host(`localhost`)
       service: frontend
@@ -45,17 +50,17 @@ http:
       service: s3_admin
       entryPoints: [web]
       
-    s3_api:
-      rule: Host(`s3.localhost`)
-      service: s3_api
-      entryPoints: [web]
-    
     db:
       rule: Host(`db.localhost`)
       service: db
       entryPoints: [web]
 
   services:
+    traefik:
+      loadBalancer:
+        servers:
+          - url: http://traefik:8080
+
     frontend:
       loadBalancer:
         servers:
@@ -100,11 +105,6 @@ http:
       loadBalancer:
         servers:
           - url: http://s3:9002
-    
-    s3_api:
-      loadBalancer:
-        servers:
-          - url: http://s3:9000
     
     db:
       loadBalancer:
