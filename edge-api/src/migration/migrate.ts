@@ -54,6 +54,15 @@ const CREATE_TABLE_JOBS = `
   created_by VARCHAR(36) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
 
+const CREATE_TABLE_RAW_FILES = `
+  CREATE TABLE IF NOT EXISTS raw_files (
+  id VARCHAR(36) PRIMARY KEY,
+  film_id VARCHAR(36) NOT NULL,
+  s3_key VARCHAR(255) NOT NULL,
+  data JSON DEFAULT '{}',
+  created_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
+
 export const onSchemaInit = async function onSchemaInit(dbClient: DbClient): Promise<void> {
   await dbClient.run(CREATE_TABLE_FILMS);
   await dbClient.run(CREATE_TABLE_USERS);
@@ -61,6 +70,7 @@ export const onSchemaInit = async function onSchemaInit(dbClient: DbClient): Pro
   await dbClient.run(CREATE_TABLE_ROLES);
   await dbClient.run(CREATE_TABLE_USER_ROLES);
   await dbClient.run(CREATE_TABLE_JOBS);
+  await dbClient.run(CREATE_TABLE_RAW_FILES);
 }
 
 export const onSchemaUpgrade = async function onSchemaUpgrade(dbClient: DbClient, fromVersion: number): Promise<void> {
@@ -83,5 +93,18 @@ export const onSchemaUpgrade = async function onSchemaUpgrade(dbClient: DbClient
     result = await dbClient.get('SELECT id FROM users WHERE username = ?', ['user']);
     const userUserId = result.id;
     await dbClient.run('INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)', [userUserId, userRoleId]);
+  }
+
+  if (fromVersion < 3) {
+    await dbClient.run(`
+      CREATE TABLE IF NOT EXISTS raw_files (
+      id VARCHAR(36) PRIMARY KEY,
+      film_id VARCHAR(36) NOT NULL,
+      s3_key VARCHAR(255) NOT NULL,
+      data JSON DEFAULT '{}',
+      created_at DATETIME NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+
+    await dbClient.run(`ALTER TABLE films ADD COLUMN IF NOT EXISTS status ENUM('pending', 'processing', 'completed', 'failed') NOT NULL DEFAULT 'pending' AFTER id`)
   }
 }

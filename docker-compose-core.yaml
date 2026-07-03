@@ -22,6 +22,13 @@ services:
     build:
       context: ./edge-api
     container_name: edge-api
+    extra_hosts:
+      - "s3.localhost:host-gateway"
+    depends_on:
+      db:
+        condition: service_healthy
+      otel-collector:
+        condition: service_started
     environment:
       - NODE_ENV=development
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
@@ -44,14 +51,10 @@ services:
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
       - AWS_REGION=${AWS_REGION}
       - S3_ENDPOINT=${S3_ENDPOINT}
-      - S3_PUBLIC_ENDPOINT=http://s3.localhost
-    depends_on:
-      - otel-collector
-      - db
     deploy:
       resources:
         limits:
-          memory: 70M
+          memory: 300M
 
   web-frontend:
     build:
@@ -69,10 +72,10 @@ services:
       - MARIADB_USER=${DB_USER}
       - MARIADB_PASSWORD=${DB_PASSWORD}
     restart: always
-    depends_on:
-      - admin-portal
     ports:
       - "3306:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
 
   s3:
     image: versity/versitygw:latest
@@ -95,7 +98,7 @@ services:
       - VGW_WEBUI_GATEWAYS=http://localhost:${S3_PORT}
       - VGW_WEBUI_ADMIN_GATEWAYS=http://localhost:${S3_ADMIN_PORT}
       # To authorize API calls from console
-      - VGW_CORS_ALLOW_ORIGIN=http://s3web.localhost,http://admin.localhost
+      - VGW_CORS_ALLOW_ORIGIN=*
       - VGW_CORS_ALLOW_HEADER=Authorization,X-Amz-Date,X-Amz-Content-Sha256,Content-Type,X-Amz-User-Agent,X-Amz-Algorithm,X-Amz-Credential,X-Amz-SignedHeaders,X-Amz-Signature
       - VGW_DEBUG=true
     volumes:

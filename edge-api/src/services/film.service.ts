@@ -1,6 +1,6 @@
 import { getLogger, S3Client } from '@habby1337/common'
 import { FILMS } from '../CONSTS';
-import { Film, PlayResponse } from '../interfaces/film';
+import { Film, PlayResponse, RawFileData, TransformStatus } from '../interfaces/film';
 
 class FilmService {
   constructor() {
@@ -30,6 +30,11 @@ class FilmService {
   async getUploadUrl(key: string, fileType: string): Promise<{ url: string, expiresAt: string }> {
     const uploadUrl = await new S3Client(process.env.S3_RAW_ITEMS_BUCKET_NAME!).getUploadUrl(key, fileType);
     return uploadUrl;
+  }
+
+  async add(status: TransformStatus, title: RawFileData['title'], description: RawFileData['description'], year: RawFileData['year'], durationMinutes: RawFileData['durationMinutes'], tags: RawFileData['tags'], priceUsd: RawFileData['priceUsd'], posterUrl: RawFileData['posterUrl']): Promise<void> {
+
+  
   }
 }
 

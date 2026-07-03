@@ -112,7 +112,7 @@ export class S3Client {
 			});
 			const url = await getSignedUrl(this.s3Client, command, { expiresIn: PRESIGN_EXPIRY_SECONDS });
 			return {
-				url: toPublicUrl(url),
+				url: url,
 				expiresAt: new Date(Date.now() + PRESIGN_EXPIRY_SECONDS * 1000).toISOString(),
 			};
 		} catch (error) {
@@ -132,12 +132,4 @@ function contentTypeFromPath(filePath: string): string | undefined {
 	}
 }
 
-function toPublicUrl(url: string): string {
-	const publicEndpoint = process.env.S3_PUBLIC_ENDPOINT;
-	const internalEndpoint = process.env.S3_ENDPOINT;
-	if (!publicEndpoint || !internalEndpoint) return url;
 
-	const internal = internalEndpoint.replace(/\/$/, '');
-	const pub = publicEndpoint.replace(/\/$/, '');
-	return url.startsWith(internal) ? `${pub}${url.slice(internal.length)}` : url;
-}
