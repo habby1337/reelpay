@@ -1,13 +1,12 @@
 import { DbClient, getLogger } from "@habby1337/common";
 import { v7 as uuidv7 } from 'uuid';
 
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 5;
 
 const CREATE_TABLE_FILMS = `
   CREATE TABLE IF NOT EXISTS films (
   id VARCHAR(36) PRIMARY KEY,
   title VARCHAR(255) NOT NULL,
-  short_description TEXT NOT NULL,
   description TEXT NOT NULL,
   year INT NOT NULL,
   duration_minutes INT NOT NULL,
@@ -57,10 +56,9 @@ const CREATE_TABLE_JOBS = `
 const CREATE_TABLE_RAW_FILES = `
   CREATE TABLE IF NOT EXISTS raw_files (
   id VARCHAR(36) PRIMARY KEY,
-  film_id VARCHAR(36) NOT NULL,
   s3_key VARCHAR(255) NOT NULL,
   data JSON DEFAULT '{}',
-  created_at DATETIME NOT NULL
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
 
 export const onSchemaInit = async function onSchemaInit(dbClient: DbClient): Promise<void> {
@@ -106,5 +104,14 @@ export const onSchemaUpgrade = async function onSchemaUpgrade(dbClient: DbClient
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
 
     await dbClient.run(`ALTER TABLE films ADD COLUMN IF NOT EXISTS status ENUM('pending', 'processing', 'completed', 'failed') NOT NULL DEFAULT 'pending' AFTER id`)
+  }
+
+  if (fromVersion < 4) {
+    await dbClient.run(`ALTER TABLE films DROP COLUMN IF EXISTS short_description`)
+  }
+
+  if (fromVersion < 5) {
+    await dbClient.run(`ALTER TABLE raw_files DROP COLUMN IF EXISTS film_id`)
+    await dbClient.run(`ALTER TABLE raw_files ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP`)
   }
 }

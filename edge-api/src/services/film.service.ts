@@ -1,4 +1,4 @@
-import {  getLogger, S3Client } from '@habby1337/common';
+import {  DbClient, getLogger, S3Client } from '@habby1337/common';
 import { FILMS } from '../CONSTS';
 import { Film, PlayResponse, RawFileData } from '../interfaces/film';
 import { FilmModel } from '../models/film';
@@ -28,13 +28,17 @@ class FilmService {
 		};
 	}
 
-	async add(
-		key: string,
+	async addRawFilm(
+		dbClient: DbClient,
+		uuid: string,
 		filmData: RawFileData,
 	): Promise<{ url: string; expiresAt: string; id: string }> {
 		const { fileType } = filmData;
-		// ricevo i dati
-		await new FilmModel().add('pending', filmData);
+		const key = `${uuid}_raw`;
+
+		getLogger().debug({ component: 'film-service', message: 'Adding film', filmData });
+
+		await FilmModel.addRawFilm(dbClient, uuid, key, filmData);
 
 		const uploadUrl = await new S3Client(process.env.S3_RAW_ITEMS_BUCKET_NAME!).getUploadUrl(
 			key,

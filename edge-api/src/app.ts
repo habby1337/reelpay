@@ -5,6 +5,7 @@ import { apiReference } from '@scalar/express-api-reference';
 import cors from 'cors';
 import { requestLogger } from './middleware/requestLogger';
 import { errorHandler } from './middleware/errorHandler';
+import { dbClientMiddleware } from '@habby1337/common';
 
 const defaultOrigins = ['http://admin.localhost', 'http://localhost', 'http://web.localhost'];
 const corsOrigins =
@@ -16,6 +17,7 @@ export const app = express();
 
 app.use(cors({ origin: corsOrigins }));
 app.use(requestLogger);
+app.use((req, res, next) => dbClientMiddleware(req, res, next))
 
 app.get('/api/openapi.json', (_req, res) => {
 	res.json(openApiDocument);
