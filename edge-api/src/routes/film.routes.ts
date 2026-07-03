@@ -1,13 +1,14 @@
 import { Router } from 'express';
-import { getFilms, getFilmById, playFilm, getUploadUrl } from '../controllers/film.controller';
-import { FilmIdParamsSchema, UploadUrlQuerySchema } from '../schemas/film.schema';
-import { validateParams, validateQuery } from '../middleware/validate';
+import { getFilms, getFilmById, playFilm, addFilm} from '../controllers/film.controller';
+import { FilmIdParamsSchema, } from '../schemas/film.schema';
+import { validateParams } from '../middleware/validate';
 
 const router = Router();
 
 router.get('/', getFilms);
 
-router.get('/upload-url', validateQuery(UploadUrlQuerySchema), getUploadUrl);
+router.post('/', addFilm);
+
 
 router.get('/:id', validateParams(FilmIdParamsSchema), getFilmById);
 

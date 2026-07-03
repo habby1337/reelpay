@@ -38,6 +38,7 @@ export const RawFileDataSchema = z.object({
   tags: z.array(z.string()).openapi({ example: ['action', 'superhero']}),
   priceUsd: z.number().openapi({ example: 10.99}),
   posterUrl: z.string().url().openapi({ example: 'https://example.com/poster.jpg'}),
+  fileType: z.string().openapi({ example: 'video/mp4' }),
 }).openapi('RawFileData');
 
 export const RawFileSchema = z.object({
