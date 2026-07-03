@@ -1,8 +1,31 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
+import type { FilmFormFields } from "./validation";
+import { parseTagsInput } from "./validation";
+
+export { parseTagsInput } from "./validation";
+
+export const API_URL =
+	process.env.NEXT_PUBLIC_API_URL ??
+	(typeof window !== "undefined" ? "http://api.localhost" : "");
+
+export type FilmMetadata = {
+	title: string;
+	description: string;
+	year: number;
+	durationMinutes: number;
+	tags: string[];
+	priceUsd: number;
+	posterUrl: string;
+};
+
+export type FilmUploadRequest = FilmMetadata & {
+	fileName: string;
+	fileType: string;
+};
 
 export type UploadUrlResponse = {
 	url: string;
 	expiresAt: string;
+	id?: string;
 };
 
 export class ApiError extends Error {
@@ -15,17 +38,51 @@ export class ApiError extends Error {
 	}
 }
 
-export async function getUploadUrl(key: string, fileType: string): Promise<UploadUrlResponse> {
-	const params = new URLSearchParams({
-		key,
-		fileType: fileType || "video/mp4",
+async function parseResponseBody(res: Response): Promise<Record<string, unknown>> {
+	const contentType = res.headers.get("content-type") ?? "";
+
+	if (contentType.includes("application/json")) {
+		return (await res.json().catch(() => ({}))) as Record<string, unknown>;
+	}
+
+	const text = await res.text().catch(() => "");
+
+	if (text.trimStart().startsWith("<!DOCTYPE") || text.trimStart().startsWith("<html")) {
+		if (res.status === 404) {
+			throw new ApiError(
+				`API non trovata (${API_URL || "URL non configurato"}). Verifica che edge-api sia avviato.`,
+				res.status,
+			);
+		}
+		throw new ApiError(`Risposta non valida dal server (${res.status})`, res.status);
+	}
+
+	try {
+		return JSON.parse(text) as Record<string, unknown>;
+	} catch {
+		throw new ApiError(text || `Request failed (${res.status})`, res.status);
+	}
+}
+
+export async function requestUploadUrl(payload: FilmUploadRequest): Promise<UploadUrlResponse> {
+	if (!API_URL) {
+		throw new ApiError("NEXT_PUBLIC_API_URL non configurato");
+	}
+
+	const res = await fetch(`${API_URL}/api/films`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(payload),
 	});
 
-	const res = await fetch(`${API_URL}/api/films/upload-url?${params}`);
-	const body = await res.json().catch(() => ({}));
+	const body = await parseResponseBody(res);
 
 	if (!res.ok) {
-		throw new ApiError(body.error ?? body.details ?? `Request failed (${res.status})`, res.status);
+		const message =
+			(typeof body.error === "string" && body.error) ||
+			(typeof body.details === "string" && body.details) ||
+			`Request failed (${res.status})`;
+		throw new ApiError(message, res.status);
 	}
 
 	return body as UploadUrlResponse;
@@ -51,25 +108,42 @@ export function uploadFileToPresignedUrl(
 				resolve();
 				return;
 			}
-			reject(new ApiError(`Upload failed (${xhr.status})`, xhr.status));
+			reject(new ApiError(`Upload su S3 fallito (${xhr.status})`, xhr.status));
 		};
 
-		xhr.onerror = () => reject(new ApiError("Network error during upload"));
+		xhr.onerror = () => reject(new ApiError("Errore di rete durante l'upload del video"));
 		xhr.send(file);
 	});
 }
 
 export async function uploadVideo(
+	metadata: FilmMetadata,
 	file: File,
 	onProgress?: (percent: number) => void,
 ): Promise<UploadUrlResponse> {
-	const { url, expiresAt } = await getUploadUrl(file.name, file.type || "video/mp4");
-	await uploadFileToPresignedUrl(url, file, onProgress);
-	return { url, expiresAt };
+	const uploadInfo = await requestUploadUrl({
+		...metadata,
+		fileName: file.name,
+		fileType: file.type || "video/mp4",
+	});
+	await uploadFileToPresignedUrl(uploadInfo.url, file, onProgress);
+	return uploadInfo;
 }
 
 export function formatFileSize(bytes: number): string {
 	if (bytes < 1024) return `${bytes} B`;
 	if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
 	return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+export function toFilmMetadata(fields: FilmFormFields): FilmMetadata {
+	return {
+		title: fields.title.trim(),
+		description: fields.description.trim(),
+		year: Number(fields.year),
+		durationMinutes: Number(fields.durationMinutes),
+		tags: parseTagsInput(fields.tags),
+		priceUsd: Number(fields.priceUsd),
+		posterUrl: fields.posterUrl.trim(),
+	};
 }
