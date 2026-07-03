@@ -60,6 +60,16 @@ http:
       service: db
       entryPoints: [web]
 
+    rabbit-console:
+      rule: Host(`rabbit-console.localhost`)
+      service: rabbit-console
+      entryPoints: [web]
+    
+    rabbit:
+      rule: Host(`rabbit.localhost`)
+      service: rabbit
+      entryPoints: [web]
+
   services:
     traefik:
       loadBalancer:
@@ -120,3 +130,13 @@ http:
       loadBalancer:
         servers:
           - url: http://db:3306
+    
+    rabbit:
+      loadBalancer:
+        servers:
+          - url: http://rabbit:5672
+    
+    rabbit-console:
+      loadBalancer:
+        servers:
+          - url: http://rabbit:15672

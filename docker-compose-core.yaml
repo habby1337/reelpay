@@ -24,6 +24,7 @@ services:
     container_name: edge-api
     extra_hosts:
       - "s3.localhost:host-gateway"
+      - "rabbit.localhost:host-gateway"
     depends_on:
       db:
         condition: service_healthy
@@ -51,6 +52,8 @@ services:
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
       - AWS_REGION=${AWS_REGION}
       - S3_ENDPOINT=${S3_ENDPOINT}
+      - RABBITMQ_URL=amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@${RABBITMQ_HOST}
+      - SEED_RABBITMQ_PATH=./seeds/rabbitmq.yaml
     deploy:
       resources:
         limits:
@@ -84,6 +87,8 @@ services:
       - "${S3_PORT}:9000" # API S3
       - "${S3_CONSOLE_PORT}:9001" # Console S3
       - "${S3_ADMIN_PORT}:9002" # API admin S3
+    extra_hosts:
+      - "rabbit.localhost:host-gateway"
     environment:
       - ROOT_ACCESS_KEY=${S3_ROOT_USER}
       - ROOT_SECRET_KEY=${S3_ROOT_PASSWORD}
@@ -101,6 +106,9 @@ services:
       - VGW_CORS_ALLOW_ORIGIN=*
       - VGW_CORS_ALLOW_HEADER=Authorization,X-Amz-Date,X-Amz-Content-Sha256,Content-Type,X-Amz-User-Agent,X-Amz-Algorithm,X-Amz-Credential,X-Amz-SignedHeaders,X-Amz-Signature
       - VGW_DEBUG=true
+      - VGW_EVENT_RABBITMQ_URL=amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@${RABBITMQ_HOST}
+      - VGW_EVENT_RABBITMQ_ROUTING_KEY=${RABBITMQ_S3_RAW_ITEMS_QUEUE_NAME}
+
     volumes:
       - ${STORAGE_PATH}:/data
       - ./versity_data:/var/lib/versitygw # For IAM
@@ -108,3 +116,23 @@ services:
     # --nometa to avoid `xattr check failed: xattrs are not supported on this filesystem`
     command: ["posix", "--nometa", "/data"]
     restart: unless-stopped
+
+  rabbit:
+    image: rabbitmq:4-management
+    container_name: rabbit
+    restart: unless-stopped
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_USER}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASSWORD}
+    volumes:
+      - rabbitmq-lib:/var/lib/rabbitmq
+      - rabbitmq-log:/var/log/rabbitmq
+
+volumes:
+  rabbitmq-lib:
+    driver: local
+  rabbitmq-log:
+    driver: local
