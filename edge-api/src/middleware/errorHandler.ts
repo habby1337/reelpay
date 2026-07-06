@@ -1,9 +1,9 @@
-import { Request, Response, NextFunction } from 'express';
+import { Request, Response } from 'express';
 import { ensureError, getLogger } from '@habby1337/common';
 
 const logger = getLogger().child({ module: 'http' });
 
-export function errorHandler(err: unknown, req: Request, res: Response, _next: NextFunction) {
+export function errorHandler(err: unknown, req: Request, res: Response) {
 	const error = ensureError(err);
 	logger.error(
 		{ err: error, method: req.method, url: req.originalUrl },

@@ -7,7 +7,7 @@ import {
 	PlayFilmResponseSchema,
 	UploadUrlResponseSchema,
 } from './schemas/film.schema';
-import { UserSchema, RoleSchema } from './schemas/user.schema';
+import { UserSchema, RoleSchema, RequestUserRoleParamsSchema } from './schemas/user.schema';
 import z from 'zod';
 
 const registry = new OpenAPIRegistry();
@@ -20,6 +20,7 @@ const bearerAuth = registry.registerComponent('securitySchemes', 'bearerAuth', {
 const security = [{ [bearerAuth.name]: [] }];
 
 const CredentialsSchema = UserSchema.pick({ email: true, password: true });
+const UserResponseSchema = UserSchema.omit({ password: true });
 const MessageSchema = z.object({ message: z.string() });
 
 const json = (schema: z.ZodType) => ({ 'application/json': { schema } });
@@ -107,6 +108,34 @@ registry.registerPath({
 	request: { params: FilmIdParamsSchema },
 	responses: {
 		200: { description: 'Dati di riproduzione', content: json(PlayFilmResponseSchema) },
+	},
+});
+
+// Users
+
+registry.registerPath({
+	method: 'post',
+	path: '/api/users/{userId}/roles/{roleId}',
+	tags: ['Users'],
+	security,
+	request: { params: RequestUserRoleParamsSchema },
+	responses: {
+		200: { description: 'Ruolo assegnato', content: json(UserResponseSchema) },
+		403: { description: 'Non autorizzato' },
+		404: { description: 'Utente o ruolo non trovato' },
+	},
+});
+
+registry.registerPath({
+	method: 'delete',
+	path: '/api/users/{userId}/roles/{roleId}',
+	tags: ['Users'],
+	security,
+	request: { params: RequestUserRoleParamsSchema },
+	responses: {
+		200: { description: 'Ruolo rimosso', content: json(UserResponseSchema) },
+		403: { description: 'Non autorizzato' },
+		404: { description: 'Utente o ruolo non trovato' },
 	},
 });
 

@@ -63,3 +63,4 @@ export const loginUser = async (
 export const getUserProfile = async (req: Request, res: Response): Promise<void> => {
 	res.json({ email: req.user?.email, roles: req.user?.roles });
 };
+

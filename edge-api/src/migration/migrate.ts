@@ -1,6 +1,6 @@
 import { getLogger, type AppKnex } from '@habby1337/common';
 
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 
 const CREATE_TABLE_RAW_FILES = `
   CREATE TABLE IF NOT EXISTS raw_files (
@@ -31,7 +31,9 @@ const CREATE_TABLE_USERS = `
   email VARCHAR(255) NOT NULL,
   password VARCHAR(255) NOT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted_at DATETIME NULL,
+  CONSTRAINT unique_email UNIQUE (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
 
 const CREATE_TABLE_ENTITLEMENTS = `
@@ -53,7 +55,10 @@ const CREATE_TABLE_ROLES = `
 const CREATE_TABLE_USER_ROLES = `
   CREATE TABLE IF NOT EXISTS user_roles (
   user_id VARCHAR(36) NOT NULL,
-  role_id VARCHAR(36) NOT NULL
+  role_id VARCHAR(36) NOT NULL,
+  PRIMARY KEY (user_id, role_id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
 
 const CREATE_TABLE_JOBS = `
@@ -85,6 +90,14 @@ export const onSchemaUpgrade = async function onSchemaUpgrade(
 	getLogger().info(`updating db schema version from ${fromVersion}`);
 
 	if (fromVersion < 2) {
-    console.log('upgrading to version 2');
+    //primary key for user_roles
+    await db.schema.alterTable('user_roles', (table) => {
+      table.primary(['user_id', 'role_id']);
+      table.foreign('user_id').references('users.id').onDelete('CASCADE')
+      table.foreign('role_id').references('roles.id').onDelete('CASCADE')
+    })
+    await db.schema.alterTable('users', (table) => {
+      table.unique('email')
+    })
 	}
 };

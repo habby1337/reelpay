@@ -10,4 +10,10 @@ export class UserModel {
 		if (!row) throw new NotFoundError('User not found');
 		return userFromRow(row);
 	}
+
+	static async getUserById(db: AppKnex, userId: string): Promise<User> {
+		const row = await db('users').where({ id: userId }).first();
+		if (!row) throw new NotFoundError('User not found');
+		return userFromRow(row);
+	}
 }
