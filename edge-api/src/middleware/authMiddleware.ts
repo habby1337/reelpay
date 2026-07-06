@@ -18,8 +18,8 @@ export const authenticateJWT = (req: AuthRequest, res: Response, next: NextFunct
     req.user = decoded;
     next();
   } catch (error) {
-    res.status(401).json({ message: 'Invalid token'})
-    getLogger().error({ message: 'Invalid token', error: error })
+    getLogger().error({ message: 'Invalid token', error });
+    return res.status(401).json({ message: 'Invalid token' });
   }
 }
 

@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { ensureError, getLogger } from '@habby1337/common';
+import { ensureError, getLogger, NotFoundError } from '@habby1337/common';
 
 const logger = getLogger().child({ module: 'http' });
 
@@ -10,7 +10,12 @@ export function errorHandler(err: unknown, req: Request, res: Response) {
 		error.message,
 	);
 
-	if (!res.headersSent) {
-		res.status(500).json({ error: 'Internal server error' });
+	if (res.headersSent) return;
+
+	if (error instanceof NotFoundError) {
+		res.status(404).json({ message: error.message });
+		return;
 	}
+
+	res.status(500).json({ error: 'Internal server error' });
 }

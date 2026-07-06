@@ -114,6 +114,19 @@ registry.registerPath({
 // Users
 
 registry.registerPath({
+	method: 'put',
+	path: '/api/users/{userId}/roles/{roleId}',
+	tags: ['Users'],
+	security,
+	request: { params: RequestUserRoleParamsSchema },
+	responses: {
+		200: { description: 'Ruolo assegnato', content: json(UserResponseSchema) },
+		403: { description: 'Non autorizzato' },
+		404: { description: 'Utente o ruolo non trovato' },
+	},
+});
+
+registry.registerPath({
 	method: 'post',
 	path: '/api/users/{userId}/roles/{roleId}',
 	tags: ['Users'],

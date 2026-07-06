@@ -17,10 +17,10 @@ export class RoleModel {
   }
 
   static async setUserRole(db: AppKnex, userId: string, roleId: string): Promise<void> {
-    await db('users_roles').insert({ user_id: userId, role_id: roleId });
+    await db('user_roles').insert({ user_id: userId, role_id: roleId });
   }
 
   static async removeUserRole(db: AppKnex, userId: string, roleId: string): Promise<void> {
-    await db('users_roles').where({ user_id: userId, role_id: roleId }).delete();
+    await db('user_roles').where({ user_id: userId, role_id: roleId }).delete();
   }
 }

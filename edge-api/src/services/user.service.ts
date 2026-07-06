@@ -23,23 +23,23 @@ export class UserService {
 
   static async getUserRoles(db: AppKnex, userId: string): Promise<Role[]> {
     const roles = await RoleModel.getRoleByUserId(db, userId)
-    if (!roles) throw new NotFoundError('User has no roles');
+    if (!roles.length) throw new NotFoundError('User has no roles');
     return roles;
   }
 
-  static async setUserRole(db: AppKnex, userId: string, roleId: string): Promise<void> {
-    const user = await this.getUserById(db, userId);
-    if (!user) throw new NotFoundError('User not found');
+  static async setUserRole(db: AppKnex, userId: string, roleId: string): Promise<Role[]> {
+    await this.getUserById(db, userId);
 
     const role = await RoleModel.getRoleById(db, roleId);
     if (!role) throw new NotFoundError('Role not found');
 
     await RoleModel.setUserRole(db, userId, roleId);
+    const roles = await this.getUserRoles(db, userId);
+    return  roles;
   }
 
   static async removeUserRole(db: AppKnex, userId: string, roleId: string): Promise<void> {
-    const user = await this.getUserById(db, userId);
-    if (!user) throw new NotFoundError('User not found');
+    await this.getUserById(db, userId);
 
     const role = await RoleModel.getRoleById(db, roleId);
     if (!role) throw new NotFoundError('Role not found');

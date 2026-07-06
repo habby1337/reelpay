@@ -12,7 +12,7 @@ export class UserModel {
 	}
 
 	static async getUserById(db: AppKnex, userId: string): Promise<User> {
-		const row = await db('users').where({ id: userId }).first();
+		const row = await db('users').where({ id: userId }).first().except('password');
 		if (!row) throw new NotFoundError('User not found');
 		return userFromRow(row);
 	}

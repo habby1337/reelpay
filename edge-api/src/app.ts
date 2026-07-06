@@ -32,4 +32,8 @@ app.use(
 app.use(express.json());
 app.use('/api', knexMiddleware, routes);
 
+app.use((_req, res) => {
+	res.status(404).json({ error: 'Not found' });
+});
+
 app.use(errorHandler);
