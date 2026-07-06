@@ -23,6 +23,7 @@ export const registerUser = async (
 	} catch (error) {
 		getLogger().error({ message: 'Error registering user', error: error });
 		res.status(500).json({ message: 'Internal server error' });
+    return;
 	}
 
 	res.status(201).json({ message: 'User registered successfully' });
@@ -52,6 +53,7 @@ export const loginUser = async (
 	} catch (error) {
 		if (error instanceof NotFoundError) {
 			res.status(404).json({ message: 'User not found' });
+      return;
 		}
 		getLogger().error({ message: 'Error logging in user', error: error });
 		res.status(500).json({ message: 'Internal server error' });
