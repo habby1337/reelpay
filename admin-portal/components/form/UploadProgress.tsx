@@ -11,9 +11,9 @@ type Step = {
 };
 
 const STEPS: Step[] = [
-	{ id: "registering", label: "Registrazione metadati" },
-	{ id: "uploading", label: "Upload su S3" },
-	{ id: "success", label: "Completato" },
+	{ id: "registering", label: "Registering metadata" },
+	{ id: "uploading", label: "Uploading to S3" },
+	{ id: "success", label: "Done" },
 ];
 
 function stepIndex(phase: UploadPhase): number {
@@ -84,12 +84,12 @@ export default function UploadProgress({ phase, progress }: UploadProgressProps)
 			{phase === "uploading" && (
 				<div className="space-y-2">
 					<div className="flex items-center justify-between text-xs">
-						<span className="text-muted-foreground">Trasferimento file</span>
+						<span className="text-muted-foreground">Transferring file</span>
 						<span className="font-mono font-medium tabular-nums">{progress}%</span>
 					</div>
 					<div className="h-1.5 overflow-hidden rounded-full bg-muted">
 						<div
-							className="h-full rounded-full bg-gradient-to-r from-primary to-accent transition-all duration-300"
+							className="h-full rounded-full bg-primary transition-all duration-300"
 							style={{ width: `${progress}%` }}
 						/>
 					</div>

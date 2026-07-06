@@ -35,7 +35,7 @@ export default function Dropzone({
 				const allowedTypes = accept.split(",").map((t) => t.trim());
 				const isValid = allowedTypes.some((type) => file.type === type);
 				if (!isValid) {
-					setError(`Tipo file non supportato. Consentiti: MP4, MOV`);
+					setError(`Unsupported file type. Allowed: MP4, MOV`);
 					return false;
 				}
 			}
@@ -92,14 +92,13 @@ export default function Dropzone({
 								variant="ghost"
 								size="icon-sm"
 								onClick={onFileRemoved}
-								aria-label="Rimuovi file"
+								aria-label="Remove file"
 								className="shrink-0 text-muted-foreground hover:text-foreground"
 							>
 								<X className="size-4" />
 							</Button>
 						)}
 					</div>
-					<div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-primary/0 via-primary/60 to-accent/0" />
 				</div>
 				{error && <p className="mt-2 text-sm text-destructive">{error}</p>}
 			</div>
@@ -126,22 +125,22 @@ export default function Dropzone({
 					!disabled && "cursor-pointer",
 					hasError && !isDragging && "border-destructive/50 bg-destructive/5",
 					isDragging
-						? "scale-[1.01] border-primary bg-primary/10 shadow-lg shadow-primary/10"
+						? "scale-[1.01] border-primary bg-primary/10"
 						: !hasError && "border-border/80 bg-card/40 hover:border-primary/40 hover:bg-card/60",
 				)}
 			>
 				<div
 					className={cn(
-						"mb-3 flex items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 text-primary transition-transform duration-200 group-hover:scale-110",
+						"mb-3 flex items-center justify-center rounded-2xl bg-primary/15 text-primary transition-transform duration-200 group-hover:scale-110",
 						compact ? "size-10" : "size-14",
 					)}
 				>
 					<CloudUpload className={compact ? "size-5" : "size-7"} />
 				</div>
 				<p className={cn("font-medium", compact ? "text-sm" : "text-base")}>
-					{isDragging ? "Rilascia qui" : "Trascina il video o clicca"}
+					{isDragging ? "Drop it here" : "Drag the video or click"}
 				</p>
-				<p className="mt-1.5 text-xs text-muted-foreground">MP4 · MOV · max 2 GB consigliato</p>
+				<p className="mt-1.5 text-xs text-muted-foreground">MP4 · MOV · max 2 GB recommended</p>
 				<input
 					ref={inputRef}
 					type="file"

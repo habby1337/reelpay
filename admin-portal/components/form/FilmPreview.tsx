@@ -1,7 +1,7 @@
 "use client";
 
 import { Clock, DollarSign, Film, ImageIcon } from "lucide-react";
-import { parseTagsInput } from "@/lib/validation";
+import { parseTagsInput } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 type FilmPreviewProps = {
@@ -40,7 +40,7 @@ export default function FilmPreview({
 		posterValid = false;
 	}
 
-	const displayTitle = title.trim() || "Titolo del film";
+	const displayTitle = title.trim() || "Film title";
 	const displayYear = year.trim() || "—";
 	const displayDuration = durationMinutes.trim() ? `${durationMinutes} min` : "—";
 	const displayPrice = priceUsd.trim() ? `$${Number(priceUsd).toFixed(2)}` : "—";
@@ -53,7 +53,7 @@ export default function FilmPreview({
 						// eslint-disable-next-line @next/next/no-img-element
 						<img
 							src={posterUrl}
-							alt="Anteprima poster"
+							alt="Poster preview"
 							className="size-full object-cover"
 							onError={(e) => {
 								e.currentTarget.style.display = "none";
@@ -62,7 +62,7 @@ export default function FilmPreview({
 					) : (
 						<div className="flex size-full flex-col items-center justify-center gap-2 text-muted-foreground">
 							<ImageIcon className="size-10 opacity-40" />
-							<span className="text-xs">Anteprima poster</span>
+							<span className="text-xs">Poster preview</span>
 						</div>
 					)}
 					{videoFileName && (
@@ -82,7 +82,7 @@ export default function FilmPreview({
 					{description.trim() ? (
 						<p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{description}</p>
 					) : (
-						<p className="text-sm italic text-muted-foreground/60">La sinossi apparirà qui…</p>
+						<p className="text-sm italic text-muted-foreground/60">The synopsis will appear here…</p>
 					)}
 
 					<div className="flex flex-wrap gap-2">
@@ -90,13 +90,13 @@ export default function FilmPreview({
 							tagList.map((tag) => (
 								<span
 									key={tag}
-									className="rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-medium text-accent-foreground"
+									className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground"
 								>
 									{tag}
 								</span>
 							))
 						) : (
-							<span className="text-xs text-muted-foreground/60">Nessun tag</span>
+							<span className="text-xs text-muted-foreground/60">No tags</span>
 						)}
 					</div>
 
@@ -113,7 +113,7 @@ export default function FilmPreview({
 				</div>
 			</div>
 
-			<p className="text-center text-xs text-muted-foreground">Anteprima di come apparirà nel catalogo</p>
+			<p className="text-center text-xs text-muted-foreground">Preview of how it will look in the catalog</p>
 		</div>
 	);
 }
