@@ -1,7 +1,6 @@
 import { getLogger, type AppKnex } from '@habby1337/common';
-import { v7 as uuidv7 } from 'uuid';
 
-export const CURRENT_SCHEMA_VERSION = 3;
+export const CURRENT_SCHEMA_VERSION = 1;
 
 const CREATE_TABLE_RAW_FILES = `
   CREATE TABLE IF NOT EXISTS raw_files (
@@ -86,33 +85,6 @@ export const onSchemaUpgrade = async function onSchemaUpgrade(
 	getLogger().info(`updating db schema version from ${fromVersion}`);
 
 	if (fromVersion < 2) {
-		const adminRoleId = uuidv7();
-		const userRoleId = uuidv7();
-		const adminUserId = uuidv7();
-		const userUserId = uuidv7();
-
-		await db('roles').insert([
-			{ id: adminRoleId, name: 'admin', role: 'admin' },
-			{ id: userRoleId, name: 'user', role: 'user' },
-		]);
-
-		await db('users').insert([
-			{ id: adminUserId, email: 'admin@example.com', password: 'admin' },
-			{ id: userUserId, email: 'user@example.com', password: 'user' },
-		]);
-
-		await db('user_roles').insert([
-			{ user_id: adminUserId, role_id: adminRoleId },
-			{ user_id: userUserId, role_id: userRoleId },
-		]);
-	}
-
-	if (fromVersion < 3) {
-		await db.raw(
-			'ALTER TABLE films ADD COLUMN IF NOT EXISTS raw_file_id VARCHAR(36) NOT NULL AFTER poster_url',
-		);
-		await db.raw(
-			'ALTER TABLE films ADD FOREIGN KEY (raw_file_id) REFERENCES raw_files(id)',
-		);
+    console.log('upgrading to version 2');
 	}
 };

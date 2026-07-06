@@ -13,7 +13,11 @@
 		"lint:fix": "eslint . --fix",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
-		"test": "tsx node_modules/mocha/bin/mocha.js test/**/*.test.ts"
+		"test": "tsx node_modules/mocha/bin/mocha.js test/**/*.test.ts",
+		"db:migrate": "tsx src/migration/migrate-cli.ts",
+		"db:reset": "tsx src/migration/reset-cli.ts",
+		"db:seed": "knex seed:run",
+		"db:seed:make": "knex seed:make"
 	},
 	"dependencies": {
 		"@asteasolutions/zod-to-openapi": "^8.5.0",
@@ -47,6 +51,7 @@
 		"@types/express": "^5",
 		"@types/jsonwebtoken": "^9.0.10",
 		"@types/node": "^20",
+		"dotenv": "^17.2.1",
 		"eslint": "^9.39.2",
 		"eslint-config-prettier": "^10.1.8",
 		"prettier": "^3.7.4",

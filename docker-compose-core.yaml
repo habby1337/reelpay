@@ -45,6 +45,7 @@ services:
       - DB_PASSWORD=${DB_PASSWORD}
       - DB_NAME=${DB_NAME}
       - 'DB_CONN_OPTIONS={"timezone": "Z"}'
+      - SEED_DB=true
       - SEED_S3_PATH=./seeds/s3.yaml
       - S3_RAW_ITEMS_BUCKET_NAME=${S3_RAW_ITEMS_BUCKET_NAME}
       - S3_HLS_ITEMS_BUCKET_NAME=${S3_HLS_ITEMS_BUCKET_NAME}
