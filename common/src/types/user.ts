@@ -1,6 +1,5 @@
 import type { RolesRow, UsersRow } from '../db/types';
 import type { Role, User } from '../schemas/user';
-
 export type { Role, User, Entitlement, RoleName } from '../schemas/user';
 
 export function userFromRow(row: UsersRow, roles: Role[] = []): User {

@@ -1,10 +1,10 @@
-import type { AppKnex } from '@habby1337/common';
+import type { AppKnex, Role } from '@habby1337/common';
 
 declare global {
 	namespace Express {
 		interface Request {
 			db: AppKnex;
-			user?: { id: string };
+			user?: { id: string, email: string, roles: Role[] };
 		}
 		interface Locals {
 			validatedParams?: unknown;

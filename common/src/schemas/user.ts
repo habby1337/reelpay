@@ -26,4 +26,5 @@ export const EntitlementSchema = z.object({
 export type RoleName = z.infer<typeof RoleNameSchema>;
 export type Role = z.infer<typeof RoleSchema>;
 export type User = z.infer<typeof UserSchema>;
+export type NewUser = Omit<User, 'roles'>;
 export type Entitlement = z.infer<typeof EntitlementSchema>;

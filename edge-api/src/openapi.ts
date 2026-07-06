@@ -1,7 +1,8 @@
 // src/openapi.ts
 import { OpenAPIRegistry, OpenApiGeneratorV3 } from '@asteasolutions/zod-to-openapi';
-import { FilmSchema, FilmIdParamsSchema } from './schemas/film.schema';
+import { FilmSchema, FilmIdParamsSchema} from './schemas/film.schema';
 import z from 'zod';
+import { NewUser } from './schemas/user.schema';
 
 const registry = new OpenAPIRegistry();
 
@@ -28,6 +29,7 @@ registry.registerPath({
     404: { description: 'Film non trovato' },
   },
 });
+
 
 export const openApiDocument = new OpenApiGeneratorV3(registry.definitions).generateDocument({
   openapi: '3.0.0',

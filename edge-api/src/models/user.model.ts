@@ -2,11 +2,7 @@ import { NotFoundError, userFromRow, type AppKnex, type User } from '@habby1337/
 
 export class UserModel {
 	static async createUser(db: AppKnex, user: Omit<User, 'roles'>): Promise<void> {
-		await db('users').insert({
-			id: user.id,
-			email: user.email,
-			password: user.password,
-		});
+		await db('users').insert(user);
 	}
 
 	static async getUserByEmail(db: AppKnex, email: string): Promise<User> {

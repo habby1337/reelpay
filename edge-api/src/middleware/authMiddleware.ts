@@ -1,0 +1,24 @@
+import jwt from 'jsonwebtoken'
+import { Request, Response, NextFunction } from 'express'
+import { getLogger } from '@habby1337/common';
+
+interface AuthRequest extends Request {
+  user?: any;
+}
+
+export const authenticateJWT = (req: AuthRequest, res: Response, next: NextFunction) => {
+  const token = req.headers.authorization?.split(' ')[1];
+
+  if (!token) {
+    return res.status(403).json({ message: 'Authorization required'})
+  }
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRED || '');
+    req.user = decoded;
+    next();
+  } catch (error) {
+    res.status(401).json({ message: 'Invalid token'})
+    getLogger().error({ message: 'Invalid token', error: error })
+  }
+}
