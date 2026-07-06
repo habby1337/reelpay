@@ -18,3 +18,4 @@ export function roleFromRow(row: RolesRow): Role {
 		role: row.role,
 	};
 }
+

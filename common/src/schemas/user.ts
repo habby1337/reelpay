@@ -1,30 +1,79 @@
 import { z } from 'zod';
 
-export const RoleNameSchema = z.enum(['user', 'admin']);
+type Zod = typeof z;
 
-export const RoleSchema = z.object({
-	id: z.string(),
-	name: z.string(),
-	role: RoleNameSchema,
-});
+export function createUserSchemas(zod: Zod) {
+	const RoleNameSchema = zod.enum(['user', 'admin']);
 
-export const UserSchema = z.object({
-	id: z.string(),
-	email: z.string().email(),
-	password: z.string(),
-	roles: z.array(RoleSchema),
-});
+	const RoleSchema = zod.object({
+		id: zod.string(),
+		name: zod.string(),
+		role: RoleNameSchema,
+	});
 
-export const EntitlementSchema = z.object({
-	id: z.string(),
-	userId: z.string(),
-	filmId: z.string(),
-	createdAt: z.coerce.date(),
-	expiresAt: z.coerce.date(),
-});
+	const UserSchema = zod.object({
+		id: zod.string(),
+		email: zod.string().email(),
+		password: zod.string(),
+		roles: zod.array(RoleSchema),
+	});
+
+	const EntitlementSchema = zod.object({
+		id: zod.string(),
+		userId: zod.string(),
+		filmId: zod.string(),
+		createdAt: zod.coerce.date(),
+		expiresAt: zod.coerce.date(),
+	});
+
+	const RegisterUserRequestSchema = zod.object({
+		email: zod.string().email(),
+		password: zod.string().min(6),
+	});
+
+	const LoginQuerySchema = zod.object({
+		email: zod.string().email(),
+		password: zod.string(),
+	});
+
+	const LoginResponseSchema = zod.object({
+		token: zod.string(),
+	});
+
+	const UserProfileSchema = zod.object({
+		email: zod.string().email(),
+		roles: zod.array(RoleSchema),
+	});
+
+	return {
+		RoleNameSchema,
+		RoleSchema,
+		UserSchema,
+		EntitlementSchema,
+		RegisterUserRequestSchema,
+		LoginQuerySchema,
+		LoginResponseSchema,
+		UserProfileSchema,
+	};
+}
+
+export const {
+	RoleNameSchema,
+	RoleSchema,
+	UserSchema,
+	EntitlementSchema,
+	RegisterUserRequestSchema,
+	LoginQuerySchema,
+	LoginResponseSchema,
+	UserProfileSchema,
+} = createUserSchemas(z);
 
 export type RoleName = z.infer<typeof RoleNameSchema>;
 export type Role = z.infer<typeof RoleSchema>;
 export type User = z.infer<typeof UserSchema>;
 export type NewUser = Omit<User, 'roles'>;
 export type Entitlement = z.infer<typeof EntitlementSchema>;
+export type RegisterUserRequest = z.infer<typeof RegisterUserRequestSchema>;
+export type LoginQuery = z.infer<typeof LoginQuerySchema>;
+export type LoginResponse = z.infer<typeof LoginResponseSchema>;
+export type UserProfile = z.infer<typeof UserProfileSchema>;

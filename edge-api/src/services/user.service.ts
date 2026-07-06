@@ -1,4 +1,4 @@
-import { AppKnex, NotFoundError, User } from "@habby1337/common";
+import { AppKnex, NotFoundError, Role, User } from "@habby1337/common";
 import { UserModel } from "../models/user.model";
 import { RoleModel } from "../models/role.model";
 
@@ -19,6 +19,12 @@ export class UserService {
     const user = await UserModel.getUserById(db, userId);
     if (!user) throw new NotFoundError('User not found');
     return user;
+  }
+
+  static async getUserRoles(db: AppKnex, userId: string): Promise<Role[]> {
+    const roles = await RoleModel.getRoleByUserId(db, userId)
+    if (!roles) throw new NotFoundError('User has no roles');
+    return roles;
   }
 
   static async setUserRole(db: AppKnex, userId: string, roleId: string): Promise<void> {

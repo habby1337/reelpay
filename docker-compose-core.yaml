@@ -45,7 +45,6 @@ services:
       - DB_PASSWORD=${DB_PASSWORD}
       - DB_NAME=${DB_NAME}
       - 'DB_CONN_OPTIONS={"timezone": "Z"}'
-      - SEED_DB=true
       - SEED_S3_PATH=./seeds/s3.yaml
       - S3_RAW_ITEMS_BUCKET_NAME=${S3_RAW_ITEMS_BUCKET_NAME}
       - S3_HLS_ITEMS_BUCKET_NAME=${S3_HLS_ITEMS_BUCKET_NAME}
@@ -55,6 +54,7 @@ services:
       - S3_ENDPOINT=${S3_ENDPOINT}
       - RABBITMQ_URL=amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@${RABBITMQ_HOST}
       - SEED_RABBITMQ_PATH=./seeds/rabbitmq.yaml
+      - JWT_SECRET=${JWT_SECRET}
     deploy:
       resources:
         limits:

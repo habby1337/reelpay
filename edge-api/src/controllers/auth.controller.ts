@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { v7 as uuidv7 } from 'uuid';
-import { getLogger, NewUser, NotFoundError } from '@habby1337/common';
+import { ensureError, getLogger, NewUser, NotFoundError } from '@habby1337/common';
 import { Request, Response } from 'express';
 import { UserService } from '../services/user.service';
 
@@ -45,22 +45,25 @@ export const loginUser = async (
 			return;
 		}
 
-		const token = jwt.sign({ id: user.id, email: user.email, roles: user.roles }, process.env.JWT_SECRET!, {
+    const roles = await UserService.getUserRoles(req.db, user.id);
+
+		const token = jwt.sign({ id: user.id, email: user.email, roles: roles.map((role) => role.role) }, process.env.JWT_SECRET!, {
 			expiresIn: '1h',
 		});
 
 		res.json({ token });
 	} catch (error) {
+    const err = ensureError(error);
 		if (error instanceof NotFoundError) {
 			res.status(404).json({ message: 'User not found' });
       return;
 		}
-		getLogger().error({ message: 'Error logging in user', error: error });
+		getLogger().error({ message: `Error logging in user: ${err.message}`, error});
 		res.status(500).json({ message: 'Internal server error' });
 	}
 };
 
 export const getUserProfile = async (req: Request, res: Response): Promise<void> => {
-	res.json({ email: req.user?.email, roles: req.user?.roles });
+	res.json({ email: req.user?.email, roles: req.user?.roles, id: req.user?.id });
 };
 
