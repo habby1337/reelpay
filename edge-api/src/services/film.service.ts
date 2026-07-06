@@ -1,7 +1,8 @@
 import {  DbClient, getLogger, S3Client } from '@habby1337/common';
 import { FILMS } from '../CONSTS';
 import { Film, PlayResponse, RawFileData } from '../interfaces/film';
-import { FilmModel } from '../models/film';
+import { FilmModel } from '../models/film.model';
+import { JobModel } from '../models/job.model';
 
 class FilmService {
 	constructor() {
@@ -32,6 +33,7 @@ class FilmService {
 		dbClient: DbClient,
 		uuid: string,
 		filmData: RawFileData,
+		createdBy: string,
 	): Promise<{ url: string; expiresAt: string; id: string }> {
 		const { fileType } = filmData;
 		const key = `${uuid}_raw`;
@@ -39,6 +41,7 @@ class FilmService {
 		getLogger().debug({ component: 'film-service', message: 'Adding film', filmData });
 
 		await FilmModel.addRawFilm(dbClient, uuid, key, filmData);
+    await JobModel.create(dbClient, uuid, createdBy)
 
 		const uploadUrl = await new S3Client(process.env.S3_RAW_ITEMS_BUCKET_NAME!).getUploadUrl(
 			key,

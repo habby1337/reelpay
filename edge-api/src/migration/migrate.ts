@@ -1,7 +1,7 @@
-import { DbClient, getLogger } from "@habby1337/common";
+import { DbClient, getLogger } from '@habby1337/common';
 import { v7 as uuidv7 } from 'uuid';
 
-export const CURRENT_SCHEMA_VERSION = 5;
+export const CURRENT_SCHEMA_VERSION = 3;
 
 const CREATE_TABLE_FILMS = `
   CREATE TABLE IF NOT EXISTS films (
@@ -12,7 +12,9 @@ const CREATE_TABLE_FILMS = `
   duration_minutes INT NOT NULL,
   tags TEXT NOT NULL,
   price_usd DECIMAL(10, 2) NOT NULL,
-  poster_url VARCHAR(255) NOT NULL
+  poster_url VARCHAR(255) NOT NULL,
+  raw_file_id VARCHAR(36) NOT NULL,
+  FOREIGN KEY (raw_file_id) REFERENCES raw_files(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
 
 const CREATE_TABLE_USERS = `
@@ -46,11 +48,13 @@ const CREATE_TABLE_USER_ROLES = `
 const CREATE_TABLE_JOBS = `
   CREATE TABLE IF NOT EXISTS jobs (
   id VARCHAR(36) PRIMARY KEY,
-  name VARCHAR(255) NOT NULL,
-  status ENUM('pending', 'running', 'completed', 'failed') NOT NULL DEFAULT 'pending',
-  created_at DATETIME NOT NULL,
-  updated_at DATETIME NOT NULL,
-  created_by VARCHAR(36) NOT NULL
+  raw_file_id VARCHAR(36) NOT NULL,
+  status ENUM('queued', 'processing', 'completed', 'failed') NOT NULL DEFAULT 'pending',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  created_by VARCHAR(36) NOT NULL,
+  updated_by VARCHAR(36) NOT NULL,
+  FOREIGN KEY (raw_file_id) REFERENCES raw_files(id),
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
 
 const CREATE_TABLE_RAW_FILES = `
@@ -58,60 +62,61 @@ const CREATE_TABLE_RAW_FILES = `
   id VARCHAR(36) PRIMARY KEY,
   s3_key VARCHAR(255) NOT NULL,
   data JSON DEFAULT '{}',
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
 
 export const onSchemaInit = async function onSchemaInit(dbClient: DbClient): Promise<void> {
-  await dbClient.run(CREATE_TABLE_FILMS);
-  await dbClient.run(CREATE_TABLE_USERS);
-  await dbClient.run(CREATE_TABLE_ENTITLEMENTS);
-  await dbClient.run(CREATE_TABLE_ROLES);
-  await dbClient.run(CREATE_TABLE_USER_ROLES);
-  await dbClient.run(CREATE_TABLE_JOBS);
-  await dbClient.run(CREATE_TABLE_RAW_FILES);
-}
+	await dbClient.run(CREATE_TABLE_FILMS);
+	await dbClient.run(CREATE_TABLE_USERS);
+	await dbClient.run(CREATE_TABLE_ENTITLEMENTS);
+	await dbClient.run(CREATE_TABLE_ROLES);
+	await dbClient.run(CREATE_TABLE_USER_ROLES);
+	await dbClient.run(CREATE_TABLE_JOBS);
+	await dbClient.run(CREATE_TABLE_RAW_FILES);
+};
 
-export const onSchemaUpgrade = async function onSchemaUpgrade(dbClient: DbClient, fromVersion: number): Promise<void> {
-  getLogger().info(`updating db schema version`)
+export const onSchemaUpgrade = async function onSchemaUpgrade(
+	dbClient: DbClient,
+	fromVersion: number,
+): Promise<void> {
+	getLogger().info(`updating db schema version`);
 
-  if (fromVersion < 2) {
-    await dbClient.run('INSERT INTO roles (id, name, role) VALUES (?, ?, ?)', [uuidv7(), 'admin', 'admin']);
-    await dbClient.run('INSERT INTO roles (id, name, role) VALUES (?, ?, ?)', [uuidv7(), 'user', 'user']);
-    await dbClient.run('INSERT INTO users (id, username) VALUES (?, ?)', [uuidv7(), 'admin']);
-    await dbClient.run('INSERT INTO users (id, username) VALUES (?, ?)', [uuidv7(), 'user']);
+	if (fromVersion < 2) {
+		await dbClient.run('INSERT INTO roles (id, name, role) VALUES (?, ?, ?)', [
+			uuidv7(),
+			'admin',
+			'admin',
+		]);
+		await dbClient.run('INSERT INTO roles (id, name, role) VALUES (?, ?, ?)', [
+			uuidv7(),
+			'user',
+			'user',
+		]);
+		await dbClient.run('INSERT INTO users (id, username) VALUES (?, ?)', [uuidv7(), 'admin']);
+		await dbClient.run('INSERT INTO users (id, username) VALUES (?, ?)', [uuidv7(), 'user']);
 
-    let result = await dbClient.get('SELECT id FROM roles WHERE name = ?', ['admin']);
-    const adminRoleId = result.id;
-    result =await dbClient.get('SELECT id FROM users WHERE username = ?', ['admin']);
-    const adminUserId = result.id;
-    await dbClient.run('INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)', [adminUserId, adminRoleId]);
+		let result = await dbClient.get('SELECT id FROM roles WHERE name = ?', ['admin']);
+		const adminRoleId = result.id;
+		result = await dbClient.get('SELECT id FROM users WHERE username = ?', ['admin']);
+		const adminUserId = result.id;
+		await dbClient.run('INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)', [
+			adminUserId,
+			adminRoleId,
+		]);
 
-    result = await dbClient.get('SELECT id FROM roles WHERE name = ?', ['user']);
-    const userRoleId = result.id;
-    result = await dbClient.get('SELECT id FROM users WHERE username = ?', ['user']);
-    const userUserId = result.id;
-    await dbClient.run('INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)', [userUserId, userRoleId]);
-  }
+		result = await dbClient.get('SELECT id FROM roles WHERE name = ?', ['user']);
+		const userRoleId = result.id;
+		result = await dbClient.get('SELECT id FROM users WHERE username = ?', ['user']);
+		const userUserId = result.id;
+		await dbClient.run('INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)', [
+			userUserId,
+			userRoleId,
+		]);
+	}
 
   if (fromVersion < 3) {
-    await dbClient.run(`
-      CREATE TABLE IF NOT EXISTS raw_files (
-      id VARCHAR(36) PRIMARY KEY,
-      film_id VARCHAR(36) NOT NULL,
-      s3_key VARCHAR(255) NOT NULL,
-      data JSON DEFAULT '{}',
-      created_at DATETIME NOT NULL
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
-
-    await dbClient.run(`ALTER TABLE films ADD COLUMN IF NOT EXISTS status ENUM('pending', 'processing', 'completed', 'failed') NOT NULL DEFAULT 'pending' AFTER id`)
+    await dbClient.run('ALTER TABLE films ADD COLUMN IF NOT EXISTS raw_file_id VARCHAR(36) NOT NULL AFTER poster_url')
+    await dbClient.run('ALTER TABLE films ADD FOREIGN KEY (raw_file_id) REFERENCES raw_files(id)')
   }
-
-  if (fromVersion < 4) {
-    await dbClient.run(`ALTER TABLE films DROP COLUMN IF EXISTS short_description`)
-  }
-
-  if (fromVersion < 5) {
-    await dbClient.run(`ALTER TABLE raw_files DROP COLUMN IF EXISTS film_id`)
-    await dbClient.run(`ALTER TABLE raw_files ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP`)
-  }
-}
+};

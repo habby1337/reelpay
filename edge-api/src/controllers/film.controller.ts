@@ -30,7 +30,7 @@ export async function addRawFilm(req: Request<unknown, unknown, RawFileData>, re
 	const uuid = uuidv7();
   getLogger().debug({ component: 'film-controller', message: 'Adding film', filmData });
 	try {
-		const result = await filmService.addRawFilm(req.dbClient, uuid, filmData);
+		const result = await filmService.addRawFilm(req.dbClient, uuid, filmData, req.user.id);
 		res.json(result);
 	} catch (err) {
     const e = ensureError(err);
