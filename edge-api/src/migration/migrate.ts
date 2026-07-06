@@ -1,7 +1,16 @@
-import { DbClient, getLogger } from '@habby1337/common';
+import { getLogger, type AppKnex } from '@habby1337/common';
 import { v7 as uuidv7 } from 'uuid';
 
 export const CURRENT_SCHEMA_VERSION = 3;
+
+const CREATE_TABLE_RAW_FILES = `
+  CREATE TABLE IF NOT EXISTS raw_files (
+  id VARCHAR(36) PRIMARY KEY,
+  s3_key VARCHAR(255) NOT NULL,
+  data JSON DEFAULT ('{}'),
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
 
 const CREATE_TABLE_FILMS = `
   CREATE TABLE IF NOT EXISTS films (
@@ -52,74 +61,58 @@ const CREATE_TABLE_JOBS = `
   CREATE TABLE IF NOT EXISTS jobs (
   id VARCHAR(36) PRIMARY KEY,
   raw_file_id VARCHAR(36) NOT NULL,
-  status ENUM('queued', 'processing', 'completed', 'failed') NOT NULL DEFAULT 'pending',
+  status ENUM('queued', 'processing', 'completed', 'failed') NOT NULL DEFAULT 'queued',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   created_by VARCHAR(36) NOT NULL,
   updated_by VARCHAR(36) NOT NULL,
-  FOREIGN KEY (raw_file_id) REFERENCES raw_files(id),
+  FOREIGN KEY (raw_file_id) REFERENCES raw_files(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
 
-const CREATE_TABLE_RAW_FILES = `
-  CREATE TABLE IF NOT EXISTS raw_files (
-  id VARCHAR(36) PRIMARY KEY,
-  s3_key VARCHAR(255) NOT NULL,
-  data JSON DEFAULT '{}',
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
-
-export const onSchemaInit = async function onSchemaInit(dbClient: DbClient): Promise<void> {
-	await dbClient.run(CREATE_TABLE_FILMS);
-	await dbClient.run(CREATE_TABLE_USERS);
-	await dbClient.run(CREATE_TABLE_ENTITLEMENTS);
-	await dbClient.run(CREATE_TABLE_ROLES);
-	await dbClient.run(CREATE_TABLE_USER_ROLES);
-	await dbClient.run(CREATE_TABLE_JOBS);
-	await dbClient.run(CREATE_TABLE_RAW_FILES);
+export const onSchemaInit = async function onSchemaInit(db: AppKnex): Promise<void> {
+	await db.raw(CREATE_TABLE_RAW_FILES);
+	await db.raw(CREATE_TABLE_FILMS);
+	await db.raw(CREATE_TABLE_USERS);
+	await db.raw(CREATE_TABLE_ENTITLEMENTS);
+	await db.raw(CREATE_TABLE_ROLES);
+	await db.raw(CREATE_TABLE_USER_ROLES);
+	await db.raw(CREATE_TABLE_JOBS);
 };
 
 export const onSchemaUpgrade = async function onSchemaUpgrade(
-	dbClient: DbClient,
+	db: AppKnex,
 	fromVersion: number,
 ): Promise<void> {
-	getLogger().info(`updating db schema version`);
+	getLogger().info(`updating db schema version from ${fromVersion}`);
 
 	if (fromVersion < 2) {
-		await dbClient.run('INSERT INTO roles (id, name, role) VALUES (?, ?, ?)', [
-			uuidv7(),
-			'admin',
-			'admin',
-		]);
-		await dbClient.run('INSERT INTO roles (id, name, role) VALUES (?, ?, ?)', [
-			uuidv7(),
-			'user',
-			'user',
-		]);
-		await dbClient.run('INSERT INTO users (id, email, password) VALUES (?, ?, ?)', [uuidv7(), 'admin@example.com', 'admin']);
-		await dbClient.run('INSERT INTO users (id, email, password) VALUES (?, ?, ?)', [uuidv7(), 'user@example.com','user']);
+		const adminRoleId = uuidv7();
+		const userRoleId = uuidv7();
+		const adminUserId = uuidv7();
+		const userUserId = uuidv7();
 
-		let result = await dbClient.get('SELECT id FROM roles WHERE name = ?', ['admin']);
-		const adminRoleId = result.id;
-		result = await dbClient.get('SELECT id FROM users WHERE username = ?', ['admin']);
-		const adminUserId = result.id;
-		await dbClient.run('INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)', [
-			adminUserId,
-			adminRoleId,
+		await db('roles').insert([
+			{ id: adminRoleId, name: 'admin', role: 'admin' },
+			{ id: userRoleId, name: 'user', role: 'user' },
 		]);
 
-		result = await dbClient.get('SELECT id FROM roles WHERE name = ?', ['user']);
-		const userRoleId = result.id;
-		result = await dbClient.get('SELECT id FROM users WHERE username = ?', ['user']);
-		const userUserId = result.id;
-		await dbClient.run('INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)', [
-			userUserId,
-			userRoleId,
+		await db('users').insert([
+			{ id: adminUserId, email: 'admin@example.com', password: 'admin' },
+			{ id: userUserId, email: 'user@example.com', password: 'user' },
+		]);
+
+		await db('user_roles').insert([
+			{ user_id: adminUserId, role_id: adminRoleId },
+			{ user_id: userUserId, role_id: userRoleId },
 		]);
 	}
 
-  if (fromVersion < 3) {
-    await dbClient.run('ALTER TABLE films ADD COLUMN IF NOT EXISTS raw_file_id VARCHAR(36) NOT NULL AFTER poster_url')
-    await dbClient.run('ALTER TABLE films ADD FOREIGN KEY (raw_file_id) REFERENCES raw_files(id)')
-  }
+	if (fromVersion < 3) {
+		await db.raw(
+			'ALTER TABLE films ADD COLUMN IF NOT EXISTS raw_file_id VARCHAR(36) NOT NULL AFTER poster_url',
+		);
+		await db.raw(
+			'ALTER TABLE films ADD FOREIGN KEY (raw_file_id) REFERENCES raw_files(id)',
+		);
+	}
 };

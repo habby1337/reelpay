@@ -9,7 +9,7 @@ import UploadProgress, { type UploadPhase } from "@/components/form/UploadProgre
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { ApiError, requestUploadUrl, toFilmMetadata, uploadFileToPresignedUrl } from "@/lib/api";
+import { ApiError, uploadVideo } from "@/lib/api";
 import {
 	countValidFields,
 	isFilmFormValid,
@@ -69,7 +69,7 @@ export default function UploadForm() {
 	const [errorMessage, setErrorMessage] = useState("");
 	const formRef = useRef<HTMLDivElement>(null);
 
-	const fieldErrors = useMemo(() => validateFilmFormFields(form), [form]);
+	const fieldErrors = useMemo(() => validateFilmFormFields(form, Boolean(videoFile)), [form, videoFile]);
 
 	const showError = useCallback(
 		(field: FilmFormField | "video") => {
@@ -121,8 +121,8 @@ export default function UploadForm() {
 			video: true,
 		});
 
-		const errors = validateFilmFormFields(form);
 		const hasVideo = Boolean(videoFile);
+		const errors = validateFilmFormFields(form, hasVideo);
 
 		if (Object.keys(errors).length > 0 || !hasVideo) {
 			scrollToFirstError({
@@ -137,15 +137,10 @@ export default function UploadForm() {
 		setErrorMessage("");
 
 		try {
-			const metadata = toFilmMetadata(form);
-			const uploadInfo = await requestUploadUrl({
-				...metadata,
-				fileName: videoFile!.name,
-				fileType: videoFile!.type || "video/mp4",
+			await uploadVideo(form, videoFile!, (p) => {
+				setPhase("uploading");
+				setProgress(p);
 			});
-
-			setPhase("uploading");
-			await uploadFileToPresignedUrl(uploadInfo.url, videoFile!, setProgress);
 			setPhase("success");
 		} catch (err) {
 			setPhase("error");

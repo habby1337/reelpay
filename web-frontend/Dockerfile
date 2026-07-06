@@ -3,6 +3,7 @@ FROM node:24-alpine AS builder
 WORKDIR /app
 
 COPY package*.json ./
+COPY habby1337-common-0.0.1.tgz ./
 RUN npm ci
 
 ARG VITE_EDGE_API_URL

@@ -1,0 +1,17 @@
+import { NotFoundError, userFromRow, type AppKnex, type User } from '@habby1337/common';
+
+export class UserModel {
+	static async createUser(db: AppKnex, user: Omit<User, 'roles'>): Promise<void> {
+		await db('users').insert({
+			id: user.id,
+			email: user.email,
+			password: user.password,
+		});
+	}
+
+	static async getUserByEmail(db: AppKnex, email: string): Promise<User> {
+		const row = await db('users').where({ email }).first();
+		if (!row) throw new NotFoundError('User not found');
+		return userFromRow(row);
+	}
+}

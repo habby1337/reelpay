@@ -1,10 +1,11 @@
-import { FilmSchema, PlayFilmResponseSchema, RawFileDataSchema, RawFileSchema, TransformStatusSchema } from "../schemas/film.schema";
-import { z } from "zod";
+export type {
+	Film,
+	PlayFilmResponse,
+	RawFile,
+	RawFileMetadata,
+} from '@habby1337/common';
 
-export type Film = z.infer<typeof FilmSchema>;
-export type PlayResponse = z.infer<typeof PlayFilmResponseSchema>;
+/** @deprecated Use RawFileMetadata */
+export type { RawFileMetadata as RawFileData } from '@habby1337/common';
 
-export type RawFile = z.infer<typeof RawFileSchema>;
-export type RawFileData = z.infer<typeof RawFileDataSchema>;
-
-export type TransformStatus = z.infer<typeof TransformStatusSchema>;
+export type { PlayFilmResponse as PlayResponse } from '@habby1337/common';

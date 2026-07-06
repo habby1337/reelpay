@@ -1,4 +1,4 @@
-import { DbClient, getLogger } from '@habby1337/common';
+import { getLogger, type AppKnex } from '@habby1337/common';
 
 export const CURRENT_SCHEMA_VERSION = 1;
 
@@ -53,15 +53,16 @@ const CREATE_TABLE_JOBS = `
   created_by VARCHAR(36) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
 
-export const onSchemaInit = async function onSchemaInit(dbClient: DbClient) {
-  await dbClient.run(CREATE_TABLE_FILMS);
-  await dbClient.run(CREATE_TABLE_USERS);
-  await dbClient.run(CREATE_TABLE_ENTITLEMENTS);
-  await dbClient.run(CREATE_TABLE_ROLES);
-  await dbClient.run(CREATE_TABLE_USER_ROLES);
-  await dbClient.run(CREATE_TABLE_JOBS);
+export const onSchemaInit = async function onSchemaInit(db: AppKnex) {
+	await db.raw(CREATE_TABLE_FILMS);
+	await db.raw(CREATE_TABLE_USERS);
+	await db.raw(CREATE_TABLE_ENTITLEMENTS);
+	await db.raw(CREATE_TABLE_ROLES);
+	await db.raw(CREATE_TABLE_USER_ROLES);
+	await db.raw(CREATE_TABLE_JOBS);
 };
 
-export const onSchemaUpgrade = async function () {
-  getLogger().info('upgrading db schema version');
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export const onSchemaUpgrade = async function onSchemaUpgrade(_db: AppKnex, _from: number) {
+	getLogger().info('upgrading db schema version');
 };

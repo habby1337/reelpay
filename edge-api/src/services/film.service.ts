@@ -1,6 +1,6 @@
-import {  DbClient, getLogger, S3Client } from '@habby1337/common';
+import { filmFromRow, getLogger, S3Client, type AppKnex, type Film, type RawFileMetadata, type UploadUrlResponse } from '@habby1337/common';
 import { FILMS } from '../CONSTS';
-import { Film, PlayResponse, RawFileData } from '../interfaces/film';
+import { PlayResponse } from '../interfaces/film';
 import { FilmModel } from '../models/film.model';
 import { JobModel } from '../models/job.model';
 
@@ -11,16 +11,19 @@ class FilmService {
 			throw new Error('S3_RAW_ITEMS_BUCKET_NAME and S3_HLS_ITEMS_BUCKET_NAME are required');
 		}
 	}
-	async getAll(): Promise<Film[]> {
-		return FILMS;
+
+	async getAll(db: AppKnex): Promise<Film[]> {
+		const rows = await db('films').select('*');
+		return rows.map(filmFromRow);
 	}
 
-	async getById(id: string): Promise<Film | undefined> {
-		return FILMS.find((film) => film.id === id);
+	async getById(db: AppKnex, id: string): Promise<Film | undefined> {
+		const row = await db('films').where({ id }).first();
+		return row ? filmFromRow(row) : undefined;
 	}
 
 	async play(id: string): Promise<PlayResponse | undefined> {
-		const film = FILMS.find((film) => film.id === id);
+		const film = FILMS.find((f) => f.id === id);
 		if (!film) return undefined;
 		return {
 			filmId: film.id,
@@ -30,18 +33,18 @@ class FilmService {
 	}
 
 	async addRawFilm(
-		dbClient: DbClient,
+		db: AppKnex,
 		uuid: string,
-		filmData: RawFileData,
+		filmData: RawFileMetadata,
 		createdBy: string,
-	): Promise<{ url: string; expiresAt: string; id: string }> {
+	): Promise<UploadUrlResponse> {
 		const { fileType } = filmData;
 		const key = `${uuid}_raw`;
 
 		getLogger().debug({ component: 'film-service', message: 'Adding film', filmData });
 
-		await FilmModel.addRawFilm(dbClient, uuid, key, filmData);
-    await JobModel.create(dbClient, uuid, createdBy)
+		await FilmModel.addRawFilm(db, uuid, key, filmData);
+		await JobModel.create(db, uuid, createdBy);
 
 		const uploadUrl = await new S3Client(process.env.S3_RAW_ITEMS_BUCKET_NAME!).getUploadUrl(
 			key,
@@ -53,7 +56,6 @@ class FilmService {
 			expiresAt: uploadUrl.expiresAt,
 			id: key,
 		};
-
 	}
 }
 

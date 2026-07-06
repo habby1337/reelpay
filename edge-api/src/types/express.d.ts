@@ -1,13 +1,15 @@
-import { DbClient } from '@habby1337/common';
+import type { AppKnex } from '@habby1337/common';
+
 declare global {
 	namespace Express {
 		interface Request {
-			dbClient: DbClient;
-			keepDbConn: boolean;
+			db: AppKnex;
+			user?: { id: string };
 		}
 		interface Locals {
 			validatedParams?: unknown;
 			validatedQuery?: unknown;
+			validatedBody?: unknown;
 		}
 	}
 }

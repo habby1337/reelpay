@@ -1,7 +1,7 @@
 import sdk from './instrumentation';
 import { app } from './app';
 import { migrate } from './migration/runMigration';
-import { ensureError, getLogger, seedS3FromYaml, seedRabbitFromYaml } from '@habby1337/common';
+import { destroyKnex, ensureError, getLogger, seedS3FromYaml, seedRabbitFromYaml } from '@habby1337/common';
 import { Span, trace } from '@opentelemetry/api';
 
 const logger = getLogger().child({ module: 'edge-api' });
@@ -13,7 +13,7 @@ async function startServer() {
 			await migrate(logger);
       
       if (process.env.SEED_S3_PATH) await seedS3FromYaml(process.env.SEED_S3_PATH)  
-				
+
 			if (process.env.SEED_RABBITMQ_PATH) await seedRabbitFromYaml(process.env.SEED_RABBITMQ_PATH)
 
 			app.listen(3000, () => {
@@ -26,6 +26,7 @@ async function startServer() {
 			logger.error(e.stack);
 			span.recordException(e);
 			span.end();
+			await destroyKnex();
 			await sdk.shutdown();
 			process.exit(1);
 		}

@@ -1,6 +1,6 @@
 import { describe, it, before, after} from 'mocha'
 import { MariaDBContainer, StartedMariaDBContainer } from '../testcontainers/mariadb'
-import { getLogger, checkDbEnv} from '@habby1337/common'
+import { getLogger, initKnex } from '@habby1337/common'
 import { UpgradeManager } from '@habby1337/common'
 import { cleanEnvVars, requiredEnvVars } from '../utils'
 import { CURRENT_SCHEMA_VERSION, onSchemaInit, onSchemaUpgrade } from './version-1'
@@ -24,7 +24,7 @@ describe('db migration', () => {
     process.env.DB_USER = container.getUsername()
     process.env.DB_PASSWORD = container.getUserPassword()
 
-    checkDbEnv(process.env)
+    initKnex(process.env)
 
 
     const upgradeManager = new UpgradeManager({version_table_suffix: DB_SCHEMA_SUFFIX})
