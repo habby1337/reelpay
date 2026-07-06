@@ -9,3 +9,10 @@ export const ensureError = (err: unknown): Error => {
   if (err instanceof Error) return err;
   return new Error(String(err));
 };
+
+export class NotFoundError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'NotFoundError';
+  }
+}
